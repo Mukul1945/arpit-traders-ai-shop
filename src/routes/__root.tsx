@@ -77,19 +77,43 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
-      { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
+      { title: "Arpit Traders — Hardware & Building Material Supplier in Bijnor" },
+      {
+        name: "description",
+        content:
+          "Arpit Traders — 20+ years of trusted hardware & building material supply in Bijnor. ACC Cement, Paras Pipes, TMT Steel Bars, Water Tanks, Sanitary Ware. Call 8650311815.",
+      },
+      { name: "author", content: "Arpit Traders" },
+      { property: "og:site_name", content: "Arpit Traders" },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-      { name: "twitter:site", content: "@Lovable" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
       {
         rel: "stylesheet",
         href: appCss,
+      },
+    ],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "HardwareStore",
+          name: "Arpit Traders",
+          description:
+            "Hardware & Building Material Supplier — ACC Cement, Paras Pipes, TMT Steel, Water Tanks, Sanitary Ware.",
+          telephone: "+91-8650311815",
+          address: {
+            "@type": "PostalAddress",
+            streetAddress: "Near Dwarikesh Sugar Mill, Bundki, Nagina–Najibabad Road",
+            addressLocality: "Bijnor",
+            addressRegion: "Uttar Pradesh",
+            addressCountry: "IN",
+          },
+          openingHours: "Mo-Su 08:00-20:00",
+          priceRange: "$$",
+        }),
       },
     ],
   }),
