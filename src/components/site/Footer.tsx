@@ -20,7 +20,7 @@ export function Footer() {
             </div>
           </div>
           <p className="mt-4 max-w-md text-sm opacity-80">
-            Serving Bijnor and nearby areas for over {site.experienceYears} years with original
+            Serving najibabad and nearby areas for over {site.experienceYears} years with original
             products, fair prices and reliable service. Everything you need for home construction
             under one roof.
           </p>

@@ -10,6 +10,7 @@ import delivery from "@/assets/gallery-delivery.jpg";
 import pipesStack from "@/assets/gallery-pipes-stack.jpg";
 import steelStack from "@/assets/gallery-steel-stack.jpg";
 import cementStack from "@/assets/gallery-cement-stack.jpg";
+import paras from "@/assets/gallery-shop.png"
 import cement from "@/assets/product-cement.jpg";
 import bathroom from "@/assets/product-bathroom.jpg";
 import tank from "@/assets/product-tank.jpg";
@@ -45,7 +46,8 @@ interface Item {
 const items: Item[] = [
   { src: heroImg, alt: "Inside Arpit Traders showroom", span: "md:col-span-2 md:row-span-2" },
   { src: pipesStack, alt: "Stacked PVC pipes in warehouse", span: "md:row-span-2" },
-  { src: shop, alt: "Hardware shop exterior" },
+  {src:paras,alt:"paras pipes"},
+  
   { src: site1, alt: "Construction site pouring concrete" },
   { src: delivery, alt: "Cement and steel delivery to site" },
   { src: steelStack, alt: "Bundled TMT steel bars in warehouse" },
@@ -53,6 +55,7 @@ const items: Item[] = [
   { src: cement, alt: "ACC cement bag" },
   { src: bathroom, alt: "Premium chrome bathroom fittings" },
   { src: tank, alt: "White overhead water tank" },
+  
 ];
 
 function GalleryPage() {

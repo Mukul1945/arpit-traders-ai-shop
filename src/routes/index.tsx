@@ -23,7 +23,7 @@ import heroImg from "@/assets/hero-store.jpg";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Arpit Traders — Hardware & Building Material in Bijnor | 20+ Yrs" },
+      { title: "Arpit Traders — Hardware & Building Material in najibabad| 20+ Yrs" },
       {
         name: "description",
         content:
@@ -36,7 +36,7 @@ export const Route = createFileRoute("/")({
       {
         property: "og:description",
         content:
-          "20+ years serving Bijnor with original ACC Cement, Paras Pipes, TMT Steel, Water Tanks & Sanitary Ware.",
+          "20+ years serving najibabadwith original ACC Cement, Paras Pipes, TMT Steel, Water Tanks & Sanitary Ware.",
       },
       { property: "og:url", content: "/" },
     ],
@@ -270,7 +270,7 @@ function WhyChooseUs() {
     {
       icon: Truck,
       title: "Fast Delivery",
-      desc: "Quick dispatch across Bijnor and nearby villages, right to your site.",
+      desc: "Quick dispatch across najibabadand nearby villages, right to your site.",
     },
     {
       icon: Wrench,
@@ -288,7 +288,7 @@ function WhyChooseUs() {
       <div className="mx-auto max-w-7xl px-4 lg:px-8">
         <SectionHeading
           eyebrow="Why Choose Us"
-          title={<>Why Bijnor builds with <span className="text-primary">Arpit Traders</span></>}
+          title={<>Why najibabad builds with <span className="text-primary">Arpit Traders</span></>}
           description="Six reasons customers keep coming back, project after project."
         />
         <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -483,7 +483,7 @@ function FAQSection() {
     },
     {
       q: "Do you deliver to construction sites?",
-      a: "Yes — we offer fast delivery across Bijnor and nearby villages. Call or WhatsApp us with your location and material list for a quote.",
+      a: "Yes — we offer fast delivery across najibabadand nearby villages. Call or WhatsApp us with your location and material list for a quote.",
     },
     {
       q: "Can I get a bulk discount for a full house construction?",

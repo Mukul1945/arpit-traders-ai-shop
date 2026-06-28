@@ -9,7 +9,7 @@ import { site, telLink, waLink } from "@/lib/site-config";
 export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
-      { title: "Contact Arpit Traders — Bijnor Hardware Shop | 8650311815" },
+      { title: "Contact Arpit Traders — najibabadHardware Shop | 8650311815" },
       {
         name: "description",
         content:
