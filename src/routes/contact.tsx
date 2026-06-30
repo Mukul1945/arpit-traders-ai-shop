@@ -206,15 +206,15 @@ function ContactPage() {
         </div>
 
         {/* Map */}
-        <div className="mt-12 overflow-hidden rounded-3xl border border-border shadow-[var(--shadow-card)]">
-          <iframe
-            title="Arpit Traders location on Google Maps"
-            src={site.mapsEmbed}
-            loading="lazy"
-            className="h-[420px] w-full"
-            referrerPolicy="no-referrer-when-downgrade"
-          />
-        </div>
+       <div className="mt-12 overflow-hidden rounded-3xl border border-border shadow-[var(--shadow-card)]">
+  <iframe
+    title="Arpit Traders location on Google Maps"
+    src="https://www.google.com/maps?q=29.523832,78.382554&z=17&output=embed"
+    loading="lazy"
+    className="h-[420px] w-full"
+    referrerPolicy="no-referrer-when-downgrade"
+  />
+</div>
       </section>
     </SiteLayout>
   );
