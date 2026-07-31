@@ -38,6 +38,7 @@ export const localBusinessSchema = {
   "@type": ["HardwareStore", "LocalBusiness"],
   "@id": `${site.url}/#business`,
   name: site.name,
+  slogan: site.tagline,
   url: site.url,
   hasMap: site.googleBusinessProfile,
   sameAs: [site.googleBusinessProfile],
@@ -73,6 +74,15 @@ export const localBusinessSchema = {
     },
   ],
   areaServed: site.serviceAreas.map((name) => ({ "@type": "Place", name })),
+  knowsAbout: [
+    "ACC Cement dealer in Bundki",
+    "Paras Pipes dealer near Nagina",
+    "Building material supplier in Bijnor",
+    "TMT steel bars",
+    "Water tanks",
+    "Sanitary ware",
+    "Plumbing materials",
+  ],
   hasOfferCatalog: {
     "@type": "OfferCatalog",
     name: "Building materials and hardware products",
@@ -81,7 +91,7 @@ export const localBusinessSchema = {
       itemOffered: {
         "@type": "Product",
         name: product.title,
-        description: product.description,
+        description: `${product.description} ${product.localIntro}`,
         image: absoluteUrl(product.image),
       },
     })),

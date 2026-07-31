@@ -12,7 +12,7 @@ export const Route = createFileRoute("/contact")({
     pageMeta({
       title: "Contact Arpit Traders - Hardware Shop Near Bundki, Bijnor",
       description:
-        "Visit Arpit Traders near Dwarikesh Sugar Mill, Bundki on Nagina-Najibabad Road, Bijnor 246762. Call 8650311815 or WhatsApp for cement, pipes, steel and plumbing quotes.",
+        "Contact Arpit Traders, a hardware and building material shop near Dwarikesh Sugar Mill, Bundki, Bijnor 246762. Call for ACC Cement, Paras Pipes, steel and plumbing material rates.",
       path: "/contact",
     }),
   component: ContactPage,
@@ -58,14 +58,14 @@ function ContactPage() {
       <section className="bg-secondary py-16 text-secondary-foreground md:py-24">
         <div className="mx-auto max-w-7xl px-4 text-center lg:px-8">
           <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-primary/20 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-primary-glow">
-            Contact
+            Contact Arpit Traders
           </div>
           <h1 className="text-4xl font-extrabold sm:text-5xl md:text-6xl">
-            Let's <span className="text-primary">talk materials</span>
+            Hardware shop near <span className="text-primary">Bundki and Nagina</span>
           </h1>
           <p className="mx-auto mt-4 max-w-2xl opacity-80">
-            Call, WhatsApp or drop in - we'll get back to you fast with the right material at the
-            right price.
+            Call, WhatsApp or visit for ACC Cement, Paras Pipes, TMT steel, water tanks, sanitary
+            ware and plumbing materials on Nagina-Najibabad Road.
           </p>
         </div>
       </section>
@@ -113,9 +113,12 @@ function ContactPage() {
             viewport={{ once: true }}
             className="rounded-3xl border border-border bg-card p-6 shadow-[var(--shadow-card)] md:col-span-3 md:p-8"
           >
-            <h2 className="text-2xl font-extrabold text-secondary">Send an enquiry</h2>
+            <h2 className="text-2xl font-extrabold text-secondary">
+              Send your building material list
+            </h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              Fill the form and we'll receive your message on WhatsApp instantly.
+              Share your cement, pipe, steel or plumbing requirement and we will receive it on
+              WhatsApp instantly.
             </p>
 
             {sent && (
@@ -168,7 +171,7 @@ function ContactPage() {
                     rows={5}
                     maxLength={800}
                     onChange={(e) => setForm({ ...form, message: e.target.value })}
-                    placeholder="What materials do you need? Approx quantity & delivery location."
+                    placeholder="Example: 50 bags ACC Cement, Paras CPVC pipe, steel bars, delivery in Nagina."
                     className="w-full resize-none rounded-xl border border-border bg-background px-4 py-3 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
                   />
                 }
@@ -178,13 +181,13 @@ function ContactPage() {
                   type="submit"
                   className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-bold text-primary-foreground shadow-[var(--shadow-elegant)] transition-transform hover:scale-105"
                 >
-                  <Send className="h-4 w-4" /> Send on WhatsApp
+                  <Send className="h-4 w-4" /> Send Material List
                 </button>
                 <a
                   href={telLink}
                   className="inline-flex items-center gap-2 rounded-full border border-border px-6 py-3 text-sm font-semibold text-secondary transition-colors hover:bg-muted"
                 >
-                  <Phone className="h-4 w-4" /> Call instead
+                  <Phone className="h-4 w-4" /> Call for Rates
                 </a>
               </div>
             </form>

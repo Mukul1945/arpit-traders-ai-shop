@@ -12,6 +12,8 @@ import {
   ArrowRight,
   Star,
   ChevronDown,
+  MapPin,
+  PackageCheck,
 } from "lucide-react";
 import { useState } from "react";
 import { SiteLayout } from "@/components/site/SiteLayout";
@@ -26,7 +28,7 @@ export const Route = createFileRoute("/")({
     ...pageMeta({
       title: "Arpit Traders - Hardware & Building Material Shop in Bijnor",
       description:
-        "Trusted hardware and building material shop near Bundki, Nagina-Najibabad Road, Bijnor 246762. Authorized ACC Cement and Paras Pipes dealer. Call 8650311815.",
+        "Arpit Traders is a trusted hardware and building material shop in Bundki, Bijnor 246762. Authorized ACC Cement and Paras Pipes dealer serving Bundki, Nagina and nearby areas.",
       path: "/",
     }),
     scripts: [
@@ -41,16 +43,20 @@ export const Route = createFileRoute("/")({
 
 const faqs = [
   {
-    q: "Which brands do you deal in?",
+    q: "Which building material brands are available at Arpit Traders?",
     a: "We are an authorized dealer for ACC Cement and Paras Pipes and Fittings, and stock Himgiri Water Tanks, premium TMT steel bars, sanitary ware and complete plumbing materials.",
   },
   {
-    q: "Do you deliver to construction sites?",
+    q: "Do you deliver building materials in Bundki and Nagina?",
     a: "Yes, we offer fast delivery across Bundki, Nagina, Najibabad Road and nearby areas. Call or WhatsApp us with your location and material list for a quote.",
   },
   {
-    q: "Can I get a bulk discount for a full house construction?",
+    q: "Can I get cement, steel and pipe rates for a full house construction?",
     a: "Absolutely. We offer contractor and bulk rates for full project supply. Visit the shop or send your BOQ on WhatsApp.",
+  },
+  {
+    q: "Are you an ACC Cement and Paras Pipes authorized dealer?",
+    a: "Yes, Arpit Traders is an authorized dealer for ACC Cement and Paras Pipes, helping customers buy original material with proper brand packaging and markings.",
   },
   {
     q: "What are your working hours?",
@@ -69,6 +75,7 @@ function HomePage() {
       <TrustStrip />
       <AboutSection />
       <WhyChooseUs />
+      <LocalSupplySection />
       <FeaturedProducts />
       <BrandsSection />
       <Testimonials />
@@ -105,15 +112,15 @@ function Hero() {
             Authorized Dealer | ACC Cement & Paras Pipes
           </div>
           <h1 className="mt-5 text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl md:text-6xl lg:text-7xl">
-            Build Stronger with{" "}
+            Hardware and Building Material Shop in{" "}
             <span className="bg-gradient-to-r from-primary to-primary-glow bg-clip-text text-transparent">
-              Arpit Traders
+              Bundki
             </span>
           </h1>
           <p className="mt-5 max-w-2xl text-base text-white/85 md:text-lg">
-            {site.tagline}. For over {site.experienceYears} years, Bundki and Nagina's trusted name
-            for cement, steel, pipes, water tanks, sanitary ware & complete plumbing - all under one
-            roof.
+            Arpit Traders is an authorized ACC Cement and Paras Pipes dealer on Nagina-Najibabad
+            Road, serving Bundki, Nagina and nearby construction sites with cement, steel, pipes,
+            water tanks, sanitary ware and plumbing material.
           </p>
 
           <div className="mt-8 flex flex-wrap gap-3">
@@ -121,7 +128,7 @@ function Hero() {
               href={telLink}
               className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-bold text-primary-foreground shadow-[var(--shadow-elegant)] transition-transform hover:scale-105 md:text-base"
             >
-              <Phone className="h-4 w-4" /> Call Now
+              <Phone className="h-4 w-4" /> Call for Material Rates
             </a>
             <a
               href={waLink("Hi Arpit Traders, I'd like to place an enquiry.")}
@@ -129,20 +136,20 @@ function Hero() {
               rel="noreferrer"
               className="inline-flex items-center gap-2 rounded-full bg-whatsapp px-6 py-3 text-sm font-bold text-white transition-transform hover:scale-105 md:text-base"
             >
-              <MessageCircle className="h-4 w-4" /> WhatsApp Us
+              <MessageCircle className="h-4 w-4" /> WhatsApp Material List
             </a>
             <Link
               to="/products"
               className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-6 py-3 text-sm font-bold text-white backdrop-blur transition-colors hover:bg-white/20 md:text-base"
             >
-              View Products <ArrowRight className="h-4 w-4" />
+              View Cement, Pipes & Steel <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
 
           <div className="mt-10 grid max-w-2xl grid-cols-2 gap-3 sm:grid-cols-4">
             {[
               { k: `${site.experienceYears}+`, v: "Years Experience" },
-              { k: "100%", v: "Original Products" },
+              { k: "5.0", v: "Google Rating" },
               { k: "Best", v: "Local Prices" },
               { k: "Trusted", v: "Premium Brands" },
             ].map((s) => (
@@ -200,14 +207,14 @@ function AboutSection() {
             About Us
           </div>
           <h2 className="text-3xl font-extrabold text-secondary sm:text-4xl md:text-5xl">
-            Bijnor's home for honest hardware, for over{" "}
+            Building material supplier for Bundki and Nagina, trusted for{" "}
             <span className="text-primary">{site.experienceYears} years</span>.
           </h2>
           <div className="mt-6 space-y-4 text-base text-muted-foreground md:text-lg">
             <p>
-              Arpit Traders started with one simple promise - sell only what we'd use in our own
-              homes. Two decades later, that promise still guides every bag of cement, every steel
-              bar and every pipe that leaves our shop.
+              Arpit Traders helps homeowners, masons and contractors buy original building material
+              in Bundki and Nagina without confusion. From ACC Cement and Paras Pipes to TMT steel,
+              water tanks and sanitary ware, we focus on material that performs well on real sites.
             </p>
             <p>
               From everyday homeowners to large contractors, our customers come back because of the
@@ -217,8 +224,9 @@ function AboutSection() {
               <strong className="text-secondary">fast, friendly service</strong>.
             </p>
             <p>
-              Whether you're laying a single slab or building your dream home, walk in or call -
-              we'll help you pick the right material at the right price.
+              Whether you need today's cement price, pipe fittings for plumbing, steel for RCC work
+              or complete material supply for a house project, walk in or call - we will help you
+              choose the right product at the right price.
             </p>
           </div>
           <div className="mt-8 flex flex-wrap gap-3">
@@ -226,13 +234,13 @@ function AboutSection() {
               to="/products"
               className="inline-flex items-center gap-2 rounded-full bg-secondary px-5 py-2.5 text-sm font-semibold text-secondary-foreground transition-colors hover:bg-secondary/90"
             >
-              Explore Products <ArrowRight className="h-4 w-4" />
+              Check Product Range <ArrowRight className="h-4 w-4" />
             </Link>
             <Link
               to="/contact"
               className="inline-flex items-center gap-2 rounded-full border border-border px-5 py-2.5 text-sm font-semibold text-secondary transition-colors hover:bg-muted"
             >
-              Visit the Shop
+              Visit Shop in Bundki
             </Link>
           </div>
         </motion.div>
@@ -262,6 +270,71 @@ function AboutSection() {
             </div>
           </div>
         </motion.div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------------- Local Supply ---------------- */
+function LocalSupplySection() {
+  const localServices = [
+    {
+      icon: PackageCheck,
+      title: "ACC Cement Dealer in Bundki",
+      desc: "Original ACC Cement for slabs, columns, plastering, masonry, flooring and full house construction.",
+    },
+    {
+      icon: PackageCheck,
+      title: "Paras Pipes Dealer Near Nagina",
+      desc: "PVC, UPVC, CPVC and SWR pipes with fittings for home plumbing, drainage and water supply.",
+    },
+    {
+      icon: MapPin,
+      title: "Building Material Supply on Nagina-Najibabad Road",
+      desc: "Cement, steel, pipes, tanks and sanitary material available for Bundki, Nagina and nearby villages.",
+    },
+  ];
+
+  return (
+    <section className="mx-auto max-w-7xl px-4 py-20 md:py-24 lg:px-8">
+      <div className="grid gap-10 lg:grid-cols-[0.95fr_1.05fr] lg:items-start">
+        <div>
+          <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-primary">
+            Local Material Supply
+          </div>
+          <h2 className="text-3xl font-extrabold text-secondary sm:text-4xl md:text-5xl">
+            Cement, pipes and construction material for{" "}
+            <span className="text-primary">Bundki and Nagina</span>
+          </h2>
+          <p className="mt-5 text-base text-muted-foreground md:text-lg">
+            Customers searching for a hardware shop near Bundki, an ACC Cement dealer near Nagina,
+            or a Paras Pipes supplier on Nagina-Najibabad Road can visit Arpit Traders for original
+            stock, clear guidance and quick delivery support.
+          </p>
+        </div>
+
+        <div className="grid gap-4">
+          {localServices.map((item, i) => (
+            <motion.div
+              key={item.title}
+              initial={{ opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: i * 0.06, duration: 0.35 }}
+              className="rounded-2xl border border-border bg-card p-5 shadow-[var(--shadow-card)]"
+            >
+              <div className="flex gap-4">
+                <div className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+                  <item.icon className="h-5 w-5" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-secondary">{item.title}</h3>
+                  <p className="mt-1 text-sm text-muted-foreground">{item.desc}</p>
+                </div>
+              </div>
+            </motion.div>
+          ))}
+        </div>
       </div>
     </section>
   );
@@ -353,7 +426,7 @@ function FeaturedProducts() {
               Everything for your build, <span className="text-primary">in stock</span>.
             </>
           }
-          description="From foundation to finishing - premium materials, ready to go."
+          description="ACC Cement, Paras Pipes, TMT steel, tanks, sanitary ware and plumbing material for local projects."
         />
         <Link
           to="/products"
@@ -391,7 +464,7 @@ function FeaturedProducts() {
                   hash={p.slug}
                   className="text-sm font-semibold text-primary hover:underline"
                 >
-                  Learn more
+                  View details
                 </Link>
                 <a
                   href={waLink(`Hi Arpit Traders, I'd like to enquire about ${p.title}.`)}
@@ -399,7 +472,7 @@ function FeaturedProducts() {
                   rel="noreferrer"
                   className="inline-flex items-center gap-1.5 rounded-full bg-whatsapp px-3 py-1.5 text-xs font-bold text-white"
                 >
-                  <MessageCircle className="h-3.5 w-3.5" /> Enquire
+                  <MessageCircle className="h-3.5 w-3.5" /> Ask price
                 </a>
               </div>
             </div>
@@ -420,11 +493,11 @@ function BrandsSection() {
             Trusted Brands
           </div>
           <h2 className="text-3xl font-extrabold sm:text-4xl md:text-5xl">
-            Authorized dealer of <span className="text-primary">India's best</span>
+            Authorized dealer for <span className="text-primary">ACC and Paras</span>
           </h2>
           <p className="mt-4 opacity-80">
-            We stock the brands contractors and homeowners actually ask for - and nothing they
-            don't.
+            We stock original, trusted building material brands used by contractors, masons and
+            homeowners across Bundki and Nagina.
           </p>
         </div>
         <div className="mt-12 grid gap-3 sm:grid-cols-2 md:grid-cols-4">
@@ -565,18 +638,18 @@ function CTASection() {
         </div>
         <div className="relative mx-auto max-w-2xl">
           <h2 className="text-3xl font-extrabold sm:text-4xl md:text-5xl">
-            Planning your next project?
+            Need building material rates today?
           </h2>
           <p className="mt-4 text-white/90 md:text-lg">
-            Get a quick quote, expert advice and the best local prices on cement, steel, pipes &
-            more. We're one call away.
+            Send your material list for ACC Cement, Paras Pipes, steel, tanks or sanitary products.
+            We will help with rates, availability and delivery support.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <a
               href={telLink}
               className="inline-flex items-center gap-2 rounded-full bg-secondary px-6 py-3 text-sm font-bold text-white transition-transform hover:scale-105 md:text-base"
             >
-              <Phone className="h-4 w-4" /> Call {site.phone}
+              <Phone className="h-4 w-4" /> Call for Rates
             </a>
             <a
               href={waLink("Hi Arpit Traders, I'd like a quote.")}
@@ -584,7 +657,7 @@ function CTASection() {
               rel="noreferrer"
               className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-bold text-secondary transition-transform hover:scale-105 md:text-base"
             >
-              <MessageCircle className="h-4 w-4" /> WhatsApp Quote
+              <MessageCircle className="h-4 w-4" /> Send Material List
             </a>
           </div>
         </div>

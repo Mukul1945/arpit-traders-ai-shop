@@ -4,7 +4,7 @@ import { MessageCircle, CheckCircle2, Settings2, Layers } from "lucide-react";
 import { SiteLayout } from "@/components/site/SiteLayout";
 import { SectionHeading } from "@/components/site/SectionHeading";
 import { products } from "@/lib/products";
-import { waLink } from "@/lib/site-config";
+import { site, waLink } from "@/lib/site-config";
 import { pageMeta } from "@/lib/seo";
 
 export const Route = createFileRoute("/products")({
@@ -12,7 +12,7 @@ export const Route = createFileRoute("/products")({
     pageMeta({
       title: "Building Materials in Bijnor - Cement, Pipes, Steel | Arpit Traders",
       description:
-        "Buy ACC Cement and Paras PVC, UPVC and CPVC pipes from an authorized dealer in Bundki, Bijnor 246762, plus TMT steel bars, Himgiri water tanks, sanitary ware and plumbing material.",
+        "Buy ACC Cement, Paras Pipes, TMT steel bars, Himgiri water tanks, bathroom fittings, sanitary ware and plumbing material from Arpit Traders in Bundki, Bijnor 246762.",
       path: "/products",
     }),
   component: ProductsPage,
@@ -30,15 +30,26 @@ function ProductsPage() {
             Our Products
           </div>
           <h1 className="text-4xl font-extrabold sm:text-5xl md:text-6xl">
-            Everything for your <span className="text-primary">construction</span>
+            Building materials in <span className="text-primary">Bundki and Nagina</span>
           </h1>
           <p className="mx-auto mt-4 max-w-2xl opacity-80">
-            Original products from India's most trusted brands - ready to deliver to your site.
+            Original ACC Cement, Paras Pipes, TMT steel, water tanks, sanitary ware and plumbing
+            supplies for homes, shops and construction sites near Nagina-Najibabad Road.
           </p>
         </div>
       </section>
 
       <section className="mx-auto max-w-7xl px-4 py-16 md:py-24 lg:px-8">
+        <SectionHeading
+          eyebrow="Product Range"
+          title={
+            <>
+              Buy construction material from{" "}
+              <span className="text-primary">Arpit Traders</span>
+            </>
+          }
+          description={`Call ${site.phone} or send your material list on WhatsApp for current rates, availability and delivery support around Bundki and Nagina.`}
+        />
         <div className="space-y-16">
           {products.map((p, i) => (
             <motion.article
@@ -68,6 +79,9 @@ function ProductsPage() {
                 </div>
                 <h2 className="text-2xl font-extrabold text-secondary md:text-3xl">{p.title}</h2>
                 <p className="mt-3 text-muted-foreground">{p.description}</p>
+                <p className="mt-3 rounded-2xl border border-primary/20 bg-primary/5 p-4 text-sm font-medium text-secondary">
+                  {p.localIntro}
+                </p>
 
                 <div className="mt-6 grid gap-5 sm:grid-cols-2">
                   <FeatureBlock icon={CheckCircle2} title="Advantages" items={p.advantages} />
@@ -83,7 +97,7 @@ function ProductsPage() {
                   rel="noreferrer"
                   className="mt-7 inline-flex items-center gap-2 rounded-full bg-whatsapp px-6 py-3 text-sm font-bold text-white transition-transform hover:scale-105"
                 >
-                  <MessageCircle className="h-4 w-4" /> Enquire on WhatsApp
+                  <MessageCircle className="h-4 w-4" /> Ask Today's Price
                 </a>
               </div>
             </motion.article>
