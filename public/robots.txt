@@ -1,2 +1,3 @@
 User-agent: *
-Allow: /
+ Allow: / 
+ Sitemap: https://arpit-traders-ai-shop.vercel.app/sitemap.xml
