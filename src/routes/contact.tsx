@@ -1,47 +1,30 @@
-import { createFileRoute } from "@tanstack/react-router";
+﻿import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Phone, MessageCircle, MapPin, Clock, Send, CheckCircle2 } from "lucide-react";
+import { Phone, MessageCircle, MapPin, Clock, Send, CheckCircle2, Mail } from "lucide-react";
 import { z } from "zod";
 import { SiteLayout } from "@/components/site/SiteLayout";
 import { site, telLink, waLink } from "@/lib/site-config";
+import { pageMeta } from "@/lib/seo";
 
 export const Route = createFileRoute("/contact")({
-  head: () => ({
-    meta: [
-      { title: "Contact Arpit Traders — najibabadHardware Shop | 8650311815" },
-      {
-        name: "description",
-        content:
-          "Visit Arpit Traders near Dwarikesh Sugar Mill, Bundki, Bijnor. Call 8650311815 or WhatsApp for quotes on cement, pipes, steel, water tanks and sanitary ware.",
-      },
-      { property: "og:title", content: "Contact Arpit Traders" },
-      {
-        property: "og:description",
-        content: "Call, WhatsApp or visit our hardware shop in Bijnor.",
-      },
-      { property: "og:url", content: "/contact" },
-    ],
-    links: [{ rel: "canonical", href: "/contact" }],
-  }),
+  head: () =>
+    pageMeta({
+      title: "Contact Arpit Traders - Hardware Shop Near Bundki, Bijnor",
+      description:
+        "Visit Arpit Traders near Dwarikesh Sugar Mill, Bundki on Nagina-Najibabad Road, Bijnor 246762. Call 8650311815 or WhatsApp for cement, pipes, steel and plumbing quotes.",
+      path: "/contact",
+    }),
   component: ContactPage,
 });
 
 const schema = z.object({
-  name: z
-    .string()
-    .trim()
-    .min(2, "Please enter your name")
-    .max(80, "Name is too long"),
+  name: z.string().trim().min(2, "Please enter your name").max(80, "Name is too long"),
   phone: z
     .string()
     .trim()
     .regex(/^[0-9+\-\s()]{7,15}$/, "Enter a valid phone number"),
-  message: z
-    .string()
-    .trim()
-    .min(5, "Please add a short message")
-    .max(800, "Message is too long"),
+  message: z.string().trim().min(5, "Please add a short message").max(800, "Message is too long"),
 });
 
 function ContactPage() {
@@ -81,7 +64,7 @@ function ContactPage() {
             Let's <span className="text-primary">talk materials</span>
           </h1>
           <p className="mx-auto mt-4 max-w-2xl opacity-80">
-            Call, WhatsApp or drop in — we'll get back to you fast with the right material at the
+            Call, WhatsApp or drop in - we'll get back to you fast with the right material at the
             right price.
           </p>
         </div>
@@ -109,15 +92,18 @@ function ContactPage() {
             <InfoCard
               icon={MapPin}
               title="Visit the shop"
-              value={`${site.address.line1}, ${site.address.line2}, ${site.address.city}, ${site.address.state}`}
+              value={`${site.address.line1}, ${site.address.line2}, ${site.address.city}, ${site.address.state} ${site.address.postalCode}`}
               href={site.mapsLink}
               cta="Open in Maps"
             />
             <InfoCard
-              icon={Clock}
-              title="Business hours"
-              value={site.hours}
+              icon={Mail}
+              title="Email"
+              value={site.email}
+              href={`mailto:${site.email}`}
+              cta="Send email"
             />
+            <InfoCard icon={Clock} title="Business hours" value={site.hours} />
           </div>
 
           {/* Form */}
@@ -206,29 +192,21 @@ function ContactPage() {
         </div>
 
         {/* Map */}
-       <div className="mt-12 overflow-hidden rounded-3xl border border-border shadow-[var(--shadow-card)]">
-  <iframe
-    title="Arpit Traders location on Google Maps"
-    src="https://www.google.com/maps?q=29.523832,78.382554&z=17&output=embed"
-    loading="lazy"
-    className="h-[420px] w-full"
-    referrerPolicy="no-referrer-when-downgrade"
-  />
-</div>
+        <div className="mt-12 overflow-hidden rounded-3xl border border-border shadow-[var(--shadow-card)]">
+          <iframe
+            title="Arpit Traders location on Google Maps"
+            src="https://www.google.com/maps?q=29.523832,78.382554&z=17&output=embed"
+            loading="lazy"
+            className="h-[420px] w-full"
+            referrerPolicy="no-referrer-when-downgrade"
+          />
+        </div>
       </section>
     </SiteLayout>
   );
 }
 
-function Field({
-  label,
-  input,
-  error,
-}: {
-  label: string;
-  input: React.ReactNode;
-  error?: string;
-}) {
+function Field({ label, input, error }: { label: string; input: React.ReactNode; error?: string }) {
   return (
     <label className="block">
       <span className="mb-1.5 block text-sm font-semibold text-secondary">{label}</span>
@@ -267,9 +245,7 @@ function InfoCard({
           {title}
         </div>
         <div className="font-semibold text-secondary">{value}</div>
-        {cta && (
-          <div className="mt-1 text-xs font-bold text-primary">{cta} →</div>
-        )}
+        {cta && <div className="mt-1 text-xs font-bold text-primary">{cta} -&gt;</div>}
       </div>
     </div>
   );

@@ -1,4 +1,4 @@
-import cementImg from "@/assets/product-cement.jpg";
+﻿import cementImg from "@/assets/product-cement.jpg";
 import steelImg from "@/assets/product-steel.jpg";
 import pipesImg from "@/assets/product-pipes.jpg";
 import tankImg from "@/assets/product-tank.jpg";
@@ -44,7 +44,7 @@ export const products: Product[] = [
       "Long life with rust resistance",
       "Superior bonding with concrete",
     ],
-    specifications: ["Grades: Fe-500, Fe-550, Fe-600", "Sizes: 8 mm – 32 mm", "IS 1786 conforming"],
+    specifications: ["Grades: Fe-500, Fe-550, Fe-600", "Sizes: 8 mm - 32 mm", "IS 1786 conforming"],
     applications: ["RCC structures", "Bridges & flyovers", "Residential & industrial buildings"],
   },
   {
@@ -52,7 +52,7 @@ export const products: Product[] = [
     title: "Paras Pipes & Fittings",
     image: pipesImg,
     description:
-      "Authorized dealer of Paras Pipes — premium PVC, UPVC, CPVC and SWR pipes with a complete range of leak-proof fittings. Strong, Durable, Reliable.",
+      "Authorized dealer of Paras Pipes - premium PVC, UPVC, CPVC and SWR pipes with a complete range of leak-proof fittings. Strong, Durable, Reliable.",
     advantages: [
       "100% leak-proof joints",
       "Chemical & corrosion resistant",
@@ -61,7 +61,7 @@ export const products: Product[] = [
     ],
     specifications: [
       "PVC / UPVC / CPVC / SWR ranges",
-      "Sizes: 1/2\" – 6\"",
+      'Sizes: 1/2" - 6"',
       "Includes elbows, tees, sockets, valves",
     ],
     applications: ["Plumbing & water supply", "Drainage & SWR", "Agricultural & industrial use"],
@@ -75,10 +75,10 @@ export const products: Product[] = [
     advantages: [
       "Strong triple-layer construction",
       "100% food grade & safe",
-      "UV resistant — no algae growth",
+      "UV resistant - no algae growth",
       "Long life & easy to clean",
     ],
-    specifications: ["Capacities: 500 L – 5000 L", "Triple / 4-layer variants", "ISI Marked"],
+    specifications: ["Capacities: 500 L - 5000 L", "Triple / 4-layer variants", "ISI Marked"],
     applications: ["Rooftop water storage", "Industrial & agricultural use", "Underground sumps"],
   },
   {
@@ -116,14 +116,18 @@ export const products: Product[] = [
     title: "Plumbing Materials",
     image: plumbingImg,
     description:
-      "End-to-end plumbing solutions — brass fittings, valves, taps, tapes, adhesives and accessories from trusted brands, all under one roof.",
+      "End-to-end plumbing solutions - brass fittings, valves, taps, tapes, adhesives and accessories from trusted brands, all under one roof.",
     advantages: [
       "Complete plumbing solution",
       "Trusted brand-name products",
       "Wide variety in stock",
       "Expert guidance available",
     ],
-    specifications: ["Brass & PVC fittings", "Ball valves & gate valves", "Adhesives, tapes & tools"],
+    specifications: [
+      "Brass & PVC fittings",
+      "Ball valves & gate valves",
+      "Adhesives, tapes & tools",
+    ],
     applications: ["New construction plumbing", "Repairs & renovations", "Commercial maintenance"],
   },
 ];

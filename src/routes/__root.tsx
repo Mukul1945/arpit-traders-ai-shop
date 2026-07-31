@@ -11,6 +11,8 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { absoluteUrl, site } from "../lib/site-config";
+import { localBusinessSchema } from "../lib/seo";
 
 function NotFoundComponent() {
   return (
@@ -19,7 +21,7 @@ function NotFoundComponent() {
         <h1 className="text-7xl font-bold text-foreground">404</h1>
         <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
         <p className="mt-2 text-sm text-muted-foreground">
-          The page you're looking for doesn't exist or has been moved.
+          The page you are looking for does not exist or has been moved.
         </p>
         <div className="mt-6">
           <Link
@@ -45,7 +47,7 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
         <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          This page didn't load
+          This page did not load
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
           Something went wrong on our end. You can try refreshing or head back home.
@@ -77,15 +79,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Arpit Traders — Hardware & Building Material Supplier in Bijnor" },
-      {
-        name: "description",
-        content:
-          "Arpit Traders — 20+ years of trusted hardware & building material supply in Bijnor. ACC Cement, Paras Pipes, TMT Steel Bars, Water Tanks, Sanitary Ware. Call 8650311815.",
-      },
-      { name: "author", content: "Arpit Traders" },
-      { property: "og:site_name", content: "Arpit Traders" },
+      { title: "Arpit Traders - Hardware & Building Material Supplier in Bijnor" },
+      { name: "description", content: site.description },
+      { name: "author", content: site.name },
+      { name: "theme-color", content: "#ff7b30" },
+      { property: "og:site_name", content: site.name },
       { property: "og:type", content: "website" },
+      { property: "og:image", content: absoluteUrl(site.ogImage) },
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
@@ -97,23 +97,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     scripts: [
       {
         type: "application/ld+json",
-        children: JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "HardwareStore",
-          name: "Arpit Traders",
-          description:
-            "Hardware & Building Material Supplier — ACC Cement, Paras Pipes, TMT Steel, Water Tanks, Sanitary Ware.",
-          telephone: "+91-8650311815",
-          address: {
-            "@type": "PostalAddress",
-            streetAddress: "Near Dwarikesh Sugar Mill, Bundki, Nagina–Najibabad Road",
-            addressLocality: "Bijnor",
-            addressRegion: "Uttar Pradesh",
-            addressCountry: "IN",
-          },
-          openingHours: "Mo-Su 08:00-20:00",
-          priceRange: "$$",
-        }),
+        children: JSON.stringify(localBusinessSchema),
       },
     ],
   }),
@@ -125,7 +109,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en-IN">
       <head>
         <HeadContent />
       </head>

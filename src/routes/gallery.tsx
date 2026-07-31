@@ -1,8 +1,9 @@
-import { createFileRoute } from "@tanstack/react-router";
+﻿import { createFileRoute } from "@tanstack/react-router";
 import { motion, AnimatePresence } from "framer-motion";
 import { useState } from "react";
 import { X } from "lucide-react";
 import { SiteLayout } from "@/components/site/SiteLayout";
+import { pageMeta } from "@/lib/seo";
 import heroImg from "@/assets/hero-store.jpg";
 import shop from "@/assets/gallery-shop.jpg";
 import site1 from "@/assets/gallery-site1.jpg";
@@ -10,30 +11,19 @@ import delivery from "@/assets/gallery-delivery.jpg";
 import pipesStack from "@/assets/gallery-pipes-stack.jpg";
 import steelStack from "@/assets/gallery-steel-stack.jpg";
 import cementStack from "@/assets/gallery-cement-stack.jpg";
-import paras from "@/assets/gallery-shop.png"
+import paras from "@/assets/gallery-shop.png";
 import cement from "@/assets/product-cement.jpg";
 import bathroom from "@/assets/product-bathroom.jpg";
 import tank from "@/assets/product-tank.jpg";
 
 export const Route = createFileRoute("/gallery")({
-  head: () => ({
-    meta: [
-      { title: "Gallery — Shop, Projects & Deliveries | Arpit Traders" },
-      {
-        name: "description",
-        content:
-          "A peek inside Arpit Traders — our hardware shop in Bijnor, customer construction projects, deliveries and the products we stock.",
-      },
-      { property: "og:title", content: "Gallery — Arpit Traders" },
-      {
-        property: "og:description",
-        content:
-          "Shop photos, project photos, deliveries and product range at Arpit Traders, Bijnor.",
-      },
-      { property: "og:url", content: "/gallery" },
-    ],
-    links: [{ rel: "canonical", href: "/gallery" }],
-  }),
+  head: () =>
+    pageMeta({
+      title: "Arpit Traders Gallery - Shop, Products and Deliveries in Bijnor",
+      description:
+        "View photos of Arpit Traders hardware shop, stocked building materials, Paras pipes, ACC cement, TMT steel, water tanks and delivery work near Bundki, Bijnor.",
+      path: "/gallery",
+    }),
   component: GalleryPage,
 });
 
@@ -46,8 +36,8 @@ interface Item {
 const items: Item[] = [
   { src: heroImg, alt: "Inside Arpit Traders showroom", span: "md:col-span-2 md:row-span-2" },
   { src: pipesStack, alt: "Stacked PVC pipes in warehouse", span: "md:row-span-2" },
-  {src:paras,alt:"paras pipes"},
-  
+  { src: paras, alt: "paras pipes" },
+
   { src: site1, alt: "Construction site pouring concrete" },
   { src: delivery, alt: "Cement and steel delivery to site" },
   { src: steelStack, alt: "Bundled TMT steel bars in warehouse" },
@@ -55,7 +45,6 @@ const items: Item[] = [
   { src: cement, alt: "ACC cement bag" },
   { src: bathroom, alt: "Premium chrome bathroom fittings" },
   { src: tank, alt: "White overhead water tank" },
-  
 ];
 
 function GalleryPage() {

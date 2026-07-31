@@ -1,5 +1,5 @@
-import { Link } from "@tanstack/react-router";
-import { MapPin, Phone, MessageCircle, Clock, ExternalLink } from "lucide-react";
+﻿import { Link } from "@tanstack/react-router";
+import { MapPin, Phone, MessageCircle, Clock, ExternalLink, Mail } from "lucide-react";
 import logo from "@/assets/logo.png";
 import { site, telLink, waLink } from "@/lib/site-config";
 
@@ -20,9 +20,9 @@ export function Footer() {
             </div>
           </div>
           <p className="mt-4 max-w-md text-sm opacity-80">
-            Serving najibabad and nearby areas for over {site.experienceYears} years with original
-            products, fair prices and reliable service. Everything you need for home construction
-            under one roof.
+            Serving Bundki, Nagina and nearby areas for over {site.experienceYears} years with
+            original products, fair prices and reliable service. Everything you need for home
+            construction under one roof.
           </p>
         </div>
 
@@ -38,7 +38,10 @@ export function Footer() {
               { to: "/contact", label: "Contact" },
             ].map((l) => (
               <li key={l.to}>
-                <Link to={l.to} className="opacity-85 transition-opacity hover:opacity-100 hover:text-primary">
+                <Link
+                  to={l.to}
+                  className="opacity-85 transition-opacity hover:opacity-100 hover:text-primary"
+                >
                   {l.label}
                 </Link>
               </li>
@@ -47,15 +50,13 @@ export function Footer() {
         </div>
 
         <div>
-          <h4 className="mb-4 text-sm font-bold uppercase tracking-wider text-primary">
-            Reach Us
-          </h4>
+          <h4 className="mb-4 text-sm font-bold uppercase tracking-wider text-primary">Reach Us</h4>
           <ul className="space-y-3 text-sm">
             <li className="flex gap-2">
               <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
               <span className="opacity-85">
                 {site.address.line1}, {site.address.line2}, {site.address.city},{" "}
-                {site.address.state}
+                {site.address.state} {site.address.postalCode}
               </span>
             </li>
             <li className="flex items-center gap-2">
@@ -65,8 +66,19 @@ export function Footer() {
               </a>
             </li>
             <li className="flex items-center gap-2">
+              <Mail className="h-4 w-4 shrink-0 text-primary" />
+              <a href={`mailto:${site.email}`} className="opacity-85 hover:opacity-100">
+                {site.email}
+              </a>
+            </li>
+            <li className="flex items-center gap-2">
               <MessageCircle className="h-4 w-4 shrink-0 text-primary" />
-              <a href={waLink()} target="_blank" rel="noreferrer" className="opacity-85 hover:opacity-100">
+              <a
+                href={waLink()}
+                target="_blank"
+                rel="noreferrer"
+                className="opacity-85 hover:opacity-100"
+              >
                 WhatsApp Chat
               </a>
             </li>
@@ -76,7 +88,12 @@ export function Footer() {
             </li>
             <li className="flex items-center gap-2">
               <ExternalLink className="h-4 w-4 shrink-0 text-primary" />
-              <a href={site.mapsLink} target="_blank" rel="noreferrer" className="opacity-85 hover:opacity-100">
+              <a
+                href={site.mapsLink}
+                target="_blank"
+                rel="noreferrer"
+                className="opacity-85 hover:opacity-100"
+              >
                 Open in Google Maps
               </a>
             </li>
@@ -85,8 +102,8 @@ export function Footer() {
       </div>
       <div className="border-t border-white/10">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-5 text-xs opacity-75 md:flex-row lg:px-8">
-          <p>© {new Date().getFullYear()} Arpit Traders. All rights reserved.</p>
-          <p>Hardware & Building Material Supplier · Bijnor, U.P.</p>
+          <p>Copyright {new Date().getFullYear()} Arpit Traders. All rights reserved.</p>
+          <p>Hardware & Building Material Supplier | Bijnor, U.P.</p>
         </div>
       </div>
     </footer>

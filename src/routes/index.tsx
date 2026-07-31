@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+﻿import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion } from "framer-motion";
 import {
   Phone,
@@ -18,32 +18,49 @@ import { SiteLayout } from "@/components/site/SiteLayout";
 import { SectionHeading } from "@/components/site/SectionHeading";
 import { site, telLink, waLink } from "@/lib/site-config";
 import { products, brands } from "@/lib/products";
+import { faqSchema, pageMeta } from "@/lib/seo";
 import heroImg from "@/assets/hero-store.jpg";
 
 export const Route = createFileRoute("/")({
   head: () => ({
-    meta: [
-      { title: "Arpit Traders — Hardware & Building Material in najibabad| 20+ Yrs" },
+    ...pageMeta({
+      title: "Arpit Traders - Hardware & Building Material Shop in Bijnor",
+      description:
+        "Trusted hardware and building material shop near Bundki, Nagina-Najibabad Road, Bijnor 246762. Authorized ACC Cement and Paras Pipes dealer. Call 8650311815.",
+      path: "/",
+    }),
+    scripts: [
       {
-        name: "description",
-        content:
-          "Trusted hardware & building material shop in Bijnor. ACC Cement, Paras Pipes, TMT Steel, Water Tanks, Sanitary Ware. Best prices, original products. Call 8650311815.",
+        type: "application/ld+json",
+        children: JSON.stringify(faqSchema(faqs)),
       },
-      {
-        property: "og:title",
-        content: "Arpit Traders — Hardware & Building Material in Bijnor",
-      },
-      {
-        property: "og:description",
-        content:
-          "20+ years serving najibabadwith original ACC Cement, Paras Pipes, TMT Steel, Water Tanks & Sanitary Ware.",
-      },
-      { property: "og:url", content: "/" },
     ],
-    links: [{ rel: "canonical", href: "/" }],
   }),
   component: HomePage,
 });
+
+const faqs = [
+  {
+    q: "Which brands do you deal in?",
+    a: "We are an authorized dealer for ACC Cement and Paras Pipes and Fittings, and stock Himgiri Water Tanks, premium TMT steel bars, sanitary ware and complete plumbing materials.",
+  },
+  {
+    q: "Do you deliver to construction sites?",
+    a: "Yes, we offer fast delivery across Bundki, Nagina, Najibabad Road and nearby areas. Call or WhatsApp us with your location and material list for a quote.",
+  },
+  {
+    q: "Can I get a bulk discount for a full house construction?",
+    a: "Absolutely. We offer contractor and bulk rates for full project supply. Visit the shop or send your BOQ on WhatsApp.",
+  },
+  {
+    q: "What are your working hours?",
+    a: "We are open Monday to Sunday, 8 AM to 8 PM. You can also reach us on WhatsApp at 8650311815.",
+  },
+  {
+    q: "How can I verify the products are original?",
+    a: "Every bag, pipe and fitting we sell comes with the brand's original packaging and markings. You are welcome to inspect before purchase.",
+  },
+];
 
 function HomePage() {
   return (
@@ -85,7 +102,7 @@ function Hero() {
         >
           <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold uppercase tracking-wider backdrop-blur">
             <Sparkles className="h-3.5 w-3.5 text-primary-glow" />
-            Authorized Dealer · Paras Pipes & ACC Cement
+            Authorized Dealer | ACC Cement & Paras Pipes
           </div>
           <h1 className="mt-5 text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl md:text-6xl lg:text-7xl">
             Build Stronger with{" "}
@@ -94,8 +111,8 @@ function Hero() {
             </span>
           </h1>
           <p className="mt-5 max-w-2xl text-base text-white/85 md:text-lg">
-            {site.tagline}. For over {site.experienceYears} years, Bijnor's most trusted name for
-            cement, steel, pipes, water tanks, sanitary ware & complete plumbing — all under one
+            {site.tagline}. For over {site.experienceYears} years, Bundki and Nagina's trusted name
+            for cement, steel, pipes, water tanks, sanitary ware & complete plumbing - all under one
             roof.
           </p>
 
@@ -188,18 +205,19 @@ function AboutSection() {
           </h2>
           <div className="mt-6 space-y-4 text-base text-muted-foreground md:text-lg">
             <p>
-              Arpit Traders started with one simple promise — sell only what we'd use in our own
+              Arpit Traders started with one simple promise - sell only what we'd use in our own
               homes. Two decades later, that promise still guides every bag of cement, every steel
               bar and every pipe that leaves our shop.
             </p>
             <p>
               From everyday homeowners to large contractors, our customers come back because of the
-              three things we never compromise on: <strong className="text-secondary">original
-              products</strong>, <strong className="text-secondary">fair prices</strong> and{" "}
+              three things we never compromise on:{" "}
+              <strong className="text-secondary">original products</strong>,{" "}
+              <strong className="text-secondary">fair prices</strong> and{" "}
               <strong className="text-secondary">fast, friendly service</strong>.
             </p>
             <p>
-              Whether you're laying a single slab or building your dream home, walk in or call —
+              Whether you're laying a single slab or building your dream home, walk in or call -
               we'll help you pick the right material at the right price.
             </p>
           </div>
@@ -260,7 +278,7 @@ function WhyChooseUs() {
     {
       icon: BadgeIndianRupee,
       title: "Best Local Prices",
-      desc: "Fair, transparent pricing — same rates for everyone, no haggling needed.",
+      desc: "Fair, transparent pricing - same rates for everyone, no haggling needed.",
     },
     {
       icon: Award,
@@ -270,12 +288,12 @@ function WhyChooseUs() {
     {
       icon: Truck,
       title: "Fast Delivery",
-      desc: "Quick dispatch across najibabadand nearby villages, right to your site.",
+      desc: "Quick dispatch across Bundki, Nagina and nearby villages, right to your site.",
     },
     {
       icon: Wrench,
       title: "Expert Guidance",
-      desc: "Two decades of know-how — ask anything, from grades to quantities.",
+      desc: "Two decades of know-how - ask anything, from grades to quantities.",
     },
     {
       icon: Star,
@@ -288,7 +306,11 @@ function WhyChooseUs() {
       <div className="mx-auto max-w-7xl px-4 lg:px-8">
         <SectionHeading
           eyebrow="Why Choose Us"
-          title={<>Why najibabad builds with <span className="text-primary">Arpit Traders</span></>}
+          title={
+            <>
+              Why Bundki and Nagina build with <span className="text-primary">Arpit Traders</span>
+            </>
+          }
           description="Six reasons customers keep coming back, project after project."
         />
         <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -326,8 +348,12 @@ function FeaturedProducts() {
         <SectionHeading
           center={false}
           eyebrow="Our Products"
-          title={<>Everything for your build, <span className="text-primary">in stock</span>.</>}
-          description="From foundation to finishing — premium materials, ready to go."
+          title={
+            <>
+              Everything for your build, <span className="text-primary">in stock</span>.
+            </>
+          }
+          description="From foundation to finishing - premium materials, ready to go."
         />
         <Link
           to="/products"
@@ -397,7 +423,7 @@ function BrandsSection() {
             Authorized dealer of <span className="text-primary">India's best</span>
           </h2>
           <p className="mt-4 opacity-80">
-            We stock the brands contractors and homeowners actually ask for — and nothing they
+            We stock the brands contractors and homeowners actually ask for - and nothing they
             don't.
           </p>
         </div>
@@ -443,7 +469,11 @@ function Testimonials() {
     <section className="mx-auto max-w-7xl px-4 py-20 md:py-28 lg:px-8">
       <SectionHeading
         eyebrow="Customer Reviews"
-        title={<>What our <span className="text-primary">customers</span> say</>}
+        title={
+          <>
+            What our <span className="text-primary">customers</span> say
+          </>
+        }
       />
       <div className="mt-12 grid gap-6 md:grid-cols-3">
         {reviews.map((r, i) => (
@@ -460,9 +490,7 @@ function Testimonials() {
                 <Star key={idx} className="h-4 w-4 fill-current" />
               ))}
             </div>
-            <blockquote className="mt-4 text-sm text-secondary md:text-base">
-              "{r.text}"
-            </blockquote>
+            <blockquote className="mt-4 text-sm text-secondary md:text-base">"{r.text}"</blockquote>
             <figcaption className="mt-5 border-t border-border pt-4">
               <div className="font-bold text-secondary">{r.name}</div>
               <div className="text-xs text-muted-foreground">{r.role}</div>
@@ -476,35 +504,17 @@ function Testimonials() {
 
 /* ---------------- FAQ ---------------- */
 function FAQSection() {
-  const faqs = [
-    {
-      q: "Which brands do you deal in?",
-      a: "We're an authorized dealer for Paras Pipes & Fittings and stock ACC Cement, Himgiri Water Tanks, premium TMT steel bars, sanitary ware and complete plumbing materials.",
-    },
-    {
-      q: "Do you deliver to construction sites?",
-      a: "Yes — we offer fast delivery across najibabadand nearby villages. Call or WhatsApp us with your location and material list for a quote.",
-    },
-    {
-      q: "Can I get a bulk discount for a full house construction?",
-      a: "Absolutely. We offer the best contractor / bulk rates for full project supply. Visit the shop or send your BOQ on WhatsApp.",
-    },
-    {
-      q: "What are your working hours?",
-      a: "We're open Monday to Sunday, 8 AM to 8 PM. You can also reach us anytime on WhatsApp at 8650311815.",
-    },
-    {
-      q: "How can I verify the products are original?",
-      a: "Every bag, pipe and fitting we sell comes with the brand's original packaging and markings. You're welcome to inspect before purchase.",
-    },
-  ];
   const [open, setOpen] = useState<number | null>(0);
   return (
     <section className="bg-muted/40 py-20 md:py-28">
       <div className="mx-auto max-w-3xl px-4 lg:px-8">
         <SectionHeading
           eyebrow="FAQ"
-          title={<>Frequently asked <span className="text-primary">questions</span></>}
+          title={
+            <>
+              Frequently asked <span className="text-primary">questions</span>
+            </>
+          }
         />
         <div className="mt-10 space-y-3">
           {faqs.map((f, i) => {

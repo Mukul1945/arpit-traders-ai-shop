@@ -1,33 +1,20 @@
-import { createFileRoute } from "@tanstack/react-router";
+﻿import { createFileRoute } from "@tanstack/react-router";
 import { motion } from "framer-motion";
 import { MessageCircle, CheckCircle2, Settings2, Layers } from "lucide-react";
 import { SiteLayout } from "@/components/site/SiteLayout";
 import { SectionHeading } from "@/components/site/SectionHeading";
 import { products } from "@/lib/products";
 import { waLink } from "@/lib/site-config";
+import { pageMeta } from "@/lib/seo";
 
 export const Route = createFileRoute("/products")({
-  head: () => ({
-    meta: [
-      { title: "Our Products — Cement, Pipes, Steel & More | Arpit Traders" },
-      {
-        name: "description",
-        content:
-          "Full range of building materials at Arpit Traders: ACC Cement, Paras PVC/CPVC Pipes, TMT Steel Bars, Himgiri Water Tanks, Bathroom Fittings, Sanitary Ware and Plumbing.",
-      },
-      {
-        property: "og:title",
-        content: "Building Material Products — Arpit Traders",
-      },
-      {
-        property: "og:description",
-        content:
-          "Browse cement, pipes, steel, water tanks, sanitary ware and plumbing materials from trusted brands.",
-      },
-      { property: "og:url", content: "/products" },
-    ],
-    links: [{ rel: "canonical", href: "/products" }],
-  }),
+  head: () =>
+    pageMeta({
+      title: "Building Materials in Bijnor - Cement, Pipes, Steel | Arpit Traders",
+      description:
+        "Buy ACC Cement and Paras PVC, UPVC and CPVC pipes from an authorized dealer in Bundki, Bijnor 246762, plus TMT steel bars, Himgiri water tanks, sanitary ware and plumbing material.",
+      path: "/products",
+    }),
   component: ProductsPage,
 });
 
@@ -46,7 +33,7 @@ function ProductsPage() {
             Everything for your <span className="text-primary">construction</span>
           </h1>
           <p className="mx-auto mt-4 max-w-2xl opacity-80">
-            Original products from India's most trusted brands — ready to deliver to your site.
+            Original products from India's most trusted brands - ready to deliver to your site.
           </p>
         </div>
       </section>
