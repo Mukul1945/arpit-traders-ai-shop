@@ -13,6 +13,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { absoluteUrl, site } from "../lib/site-config";
 import { localBusinessSchema } from "../lib/seo";
+import logo from "@/assets/logo.png";
 
 function NotFoundComponent() {
   return (
@@ -88,7 +89,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:image", content: absoluteUrl(site.ogImage) },
       { name: "twitter:card", content: "summary_large_image" },
     ],
-    links: [
+   links: [
   {
     rel: "stylesheet",
     href: appCss,
@@ -96,7 +97,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   {
     rel: "icon",
     type: "image/png",
-    href: "/logo.png",
+    href: logo,
   },
 ],
     scripts: [
