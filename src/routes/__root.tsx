@@ -79,7 +79,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Arpit Traders - Hardware & Building Material Supplier in Bijnor" },
+      { title: "Arpit Traders - Hardware & Building Material Supplier in bundki" },
       { name: "description", content: site.description },
       { name: "author", content: site.name },
       { name: "theme-color", content: "#ff7b30" },
@@ -89,11 +89,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
-      {
-        rel: "stylesheet",
-        href: appCss,
-      },
-    ],
+  {
+    rel: "stylesheet",
+    href: appCss,
+  },
+  {
+    rel: "icon",
+    type: "image/png",
+    href: "/logo.png",
+  },
+],
     scripts: [
       {
         type: "application/ld+json",
