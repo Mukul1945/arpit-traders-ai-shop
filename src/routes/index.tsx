@@ -26,7 +26,7 @@ import heroImg from "@/assets/hero-store.jpg";
 export const Route = createFileRoute("/")({
   head: () => ({
     ...pageMeta({
-      title: "Arpit Traders - Hardware & Building Material Shop in Bijnor",
+      title: "Arpit Traders - Hardware & Building Material Shop in bundki",
       description:
         "Arpit Traders is a trusted hardware and building material shop in Bundki, Bijnor 246762. Authorized ACC Cement and Paras Pipes dealer serving Bundki, Nagina and nearby areas.",
       path: "/",
