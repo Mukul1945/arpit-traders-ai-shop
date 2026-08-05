@@ -85,14 +85,18 @@ export const localBusinessSchema = {
   ],
   hasOfferCatalog: {
     "@type": "OfferCatalog",
-    name: "Building materials and hardware products",
+    name: "Building material supply services",
     itemListElement: products.map((product) => ({
       "@type": "Offer",
       itemOffered: {
-        "@type": "Product",
-        name: product.title,
+        "@type": "Service",
+        serviceType: `${product.title} supply`,
+        name: `${product.title} supply`,
         description: `${product.description} ${product.localIntro}`,
-        image: absoluteUrl(product.image),
+        areaServed: site.serviceAreas.map((name) => ({ "@type": "Place", name })),
+        provider: {
+          "@id": `${site.url}/#business`,
+        },
       },
     })),
   },
