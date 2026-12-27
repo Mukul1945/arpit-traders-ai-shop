@@ -69,10 +69,14 @@ def test_public_catalog_and_seed(client):
 
 def test_single_admin(client):
     path = "/api/v1/admin/me"
-    assert client.get(path).status_code == 401
+    unauthenticated = client.get(path)
+    assert unauthenticated.status_code == 401
+    assert unauthenticated.headers["cache-control"] == "no-store"
     assert client.get(path, headers=auth("bad")).status_code == 401
     assert client.get(path, headers=auth("other")).status_code == 403
-    assert client.get(path, headers=auth()).json()["id"] == str(ADMIN_ID)
+    owner = client.get(path, headers=auth())
+    assert owner.json()["id"] == str(ADMIN_ID)
+    assert owner.headers["cache-control"] == "no-store"
     assert client.get("/api/v1/admin/products", headers=auth("other")).status_code == 403
 
 

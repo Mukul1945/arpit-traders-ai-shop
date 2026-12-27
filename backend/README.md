@@ -1,7 +1,6 @@
 # Arpit Traders API — Phase 8 foundation
 
-Separate FastAPI service. The currently deployed React frontend deliberately remains unchanged.
-No Cloudinary data has been uploaded, Supabase has not been connected, and there is no production API deployment.
+Separate FastAPI service and development-only owner dashboard at /admin. The production frontend remains unchanged. The Supabase schema and initial catalog are provisioned separately; runtime credentials and live authentication still need configuration. No Cloudinary data has been uploaded and there is no production API deployment.
 
 ## Python 3.12 local development (PowerShell)
 
@@ -33,10 +32,29 @@ The initial seed is idempotent: existing rows are not overwritten, and videos ar
 2. Create exactly one Auth user (the owner), turn off public registration, and configure MFA before production.
 3. Copy the Auth user UUID into the server-only `ADMIN_USER_ID` variable.
 4. Set the project URL and publishable key. FastAPI verifies bearer sessions with Supabase Auth online and compares the verified user UUID with the single configured admin UUID. User-controlled metadata is never a grant of admin rights.
-5. Set the PostgreSQL connection string privately in `DATABASE_URL` (the Supabase direct/session-pooler connection suitable for migrations, with TLS). Use a temporary migration-owner credential for migrations only. Run `alembic upgrade head` and `python -m app.seed` in the correct environment after review.
+5. For a local login test use the disposable SQLite database above. For cloud data use the dedicated PostgreSQL runtime connection privately in `DATABASE_URL`, with TLS. For a new database only, use a temporary migration-owner credential for `alembic upgrade head` and `python -m app.seed` after review. The existing project has already been initialized; do not recreate it.
 6. Before production, configure a dedicated least-privilege database runtime role with only necessary schema/table access and explicit RLS policies for that role; use its credential in the deployed service. Do not grant the Supabase anon/authenticated client roles access to the private `shop` schema or expose it via the data API. The migration SQL enables RLS with no public policies. Do not use the project owner role in a production web service.
 
 No real credentials should be committed, pasted into chat, or placed in browser source. Admin is disabled until all auth settings are present. Do not use real customer data in local dev.
+
+## Owner dashboard — local development
+
+1. In Supabase Authentication → Users, copy the owner user UUID. In Authentication settings, disable new user signups before connecting the dashboard. Configure and enforce MFA before production.
+2. In the project Connect/API settings, copy the HTTPS project URL and **publishable** key (starts with `sb_publishable_`). Do not use a service-role/secret key.
+3. In `backend/.env`, set `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, and `ADMIN_USER_ID`. Keep the local SQLite URL for the first test. Start the API as described above.
+4. From the repository root in a second PowerShell terminal:
+
+   ```powershell
+   Copy-Item .env.example .env.local
+   npm ci
+   npm run dev
+   ```
+
+   Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in `.env.local` and restart Vite. The development API base is `http://localhost:8000`. Match the frontend port to an allowed CORS origin.
+5. Open `http://localhost:8080/admin` (or the URL Vite prints plus `/admin`). Sign in with your own account. FastAPI checks the authenticated UUID on every admin request; other authenticated users cannot access administrative data.
+6. Test catalog operations using disposable local records. Sign out when finished. Sessions are memory-only and a refresh requires login again. Media uploads, video publication and public cloud catalog integration are not enabled yet.
+
+A production preview requires an HTTPS API URL. Never put the database URL, owner ID, Cloudinary secret, or Supabase service-role key in frontend variables. Local HTTP API access is development-only.
 
 ## API surface
 
@@ -49,7 +67,7 @@ No real credentials should be committed, pasted into chat, or placed in browser 
 - Owner-only product list, create, replace, archive; category create
 - Owner-only video list and draft creation
 
-The frontend is still static; it will be connected once cloud data/media is available.
+The public storefront is still static; it will be connected once cloud data/media is available.
 Enquiry tables exist but public enquiry submission is intentionally not enabled until
 spam prevention, privacy/retention choices and a secure admin list are implemented.
 Video publication is intentionally disabled until signed media upload, validation and owner approval.
