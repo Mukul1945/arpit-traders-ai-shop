@@ -107,5 +107,13 @@ def test_video_drafts(client):
 
 
 def test_unconfigured_admin_is_closed(client):
-    client.app.dependency_overrides[get_settings] = lambda: Settings(database_url="sqlite://")
+    # Explicitly clear auth settings: the developer's .env and shell variables
+    # must not configure a test that simulates an unconfigured service.
+    client.app.dependency_overrides[get_settings] = lambda: Settings(
+        _env_file=None,
+        database_url="sqlite://",
+        supabase_url="",
+        supabase_publishable_key="",
+        admin_user_id=None,
+    )
     assert client.get("/api/v1/admin/me", headers=auth()).status_code == 503
