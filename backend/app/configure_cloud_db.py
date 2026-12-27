@@ -33,6 +33,29 @@ def runtime_url(ref: str, password: str, opts: dict) -> str:
     ).render_as_string(hide_password=False)
 
 
+def safe_diagnostic(err: BaseException) -> str:
+    """Return only fixed messages; never print raw driver details or secrets."""
+    message = str(err).lower()
+    state = getattr(err, "sqlstate", None)
+    if isinstance(err, KeyboardInterrupt):
+        return "Setup cancelled."
+    if any(x in message for x in ("certificate verify", "certificate verification", "root certificate", "certificate has expired", "does not match host name", "does not match hostname", "ssl error", "tls error")):
+        return "TLS_CERTIFICATE: Download the trusted certificate from Supabase Database Settings and pass its local file path. Do not disable TLS verification."
+    if "tenant or user not found" in message or "tenant not found" in message or "role does not exist" in message:
+        return "POOLER_USER: Check the exact Session pooler hostname and Supabase project."
+    if state in ("28P01", "28000") or any(x in message for x in ("password authentication failed", "authentication failed", "wrong password", "invalid password")):
+        return "DATABASE_PASSWORD: Use the PostgreSQL database password, not the owner dashboard login password."
+    if any(x in message for x in ("could not translate host", "name or service not known", "getaddrinfo failed", "nodename nor servname", "no such host", "name resolution")):
+        return "DNS_HOST: Check the hostname copied from the Session pooler."
+    if any(x in message for x in ("timeout", "timed out", "connection refused", "network is unreachable", "no route to host", "server closed the connection")):
+        return "NETWORK: Check TCP connectivity to the Session pooler on port 5432."
+    if state == "42501" or "permission denied" in message:
+        return "ROLE_PERMISSION: The database account lacks the required permission; request review."
+    if state == "53300" or "too many connections" in message:
+        return "CONNECTION_LIMIT: Close unused database connections and retry."
+    return "UNCLASSIFIED: Share the setup phase and error type only. Do not share passwords or URLs containing credentials."
+
+
 def main() -> int:
     env = Path(".env")
     if not env.is_file():
@@ -112,7 +135,8 @@ def main() -> int:
             return 0
     except (Exception, KeyboardInterrupt) as err:
         # Avoid printing exception details that might contain secrets or a connection URI.
-        print(f"Setup stopped during {phase}: {type(err).__name__}. Check host, password, TLS certificate, and role.")
+        print(f"Setup stopped during {phase}: {type(err).__name__}.")
+        print(safe_diagnostic(err))
         return 1
 
 
