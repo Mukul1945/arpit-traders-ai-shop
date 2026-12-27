@@ -4,6 +4,7 @@ import { SiteLayout } from "@/components/site/SiteLayout";
 import { pageMeta, materialRangeSchema, breadcrumbSchema, jsonLd } from "@/lib/seo";
 import { waLink, telLink } from "@/lib/site-config";
 import { catalog, getProduct } from "@/features/products/catalog";
+import { QuoteButton } from "@/features/quotation/QuoteButton";
 import { ProductCard } from "@/features/products/ProductCard";
 import { getPublishedShorts } from "@/features/shorts/data";
 import { ShortCard } from "@/features/shorts/ShortCard";
@@ -101,6 +102,13 @@ function ProductPage() {
               </p>
             </div>
             <div className="mt-6 flex flex-wrap gap-3">
+              <QuoteButton slug={product.slug} title={product.title} />
+              <Link
+                to="/quotation"
+                className="inline-flex items-center rounded-lg border border-border px-4 py-3 text-sm font-bold text-secondary hover:bg-muted"
+              >
+                View quotation
+              </Link>
               <a
                 href={waLink(
                   `Hi Arpit Traders, please share today's rate and available variants for ${product.title}.`,

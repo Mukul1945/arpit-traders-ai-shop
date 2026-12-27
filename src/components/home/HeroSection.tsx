@@ -4,14 +4,14 @@ import {
   ArrowDownRight,
   ArrowRight,
   BadgeCheck,
-  MessageCircle,
+  ClipboardList,
   Phone,
   MapPin,
   Truck,
 } from "lucide-react";
 import heroImg from "@/assets/hero-store.webp";
 import heroMobile from "@/assets/hero-store-mobile.webp";
-import { site, telLink, waLink } from "@/lib/site-config";
+import { site, telLink } from "@/lib/site-config";
 
 export function HeroSection() {
   const reduceMotion = useReducedMotion();
@@ -38,14 +38,12 @@ export function HeroSection() {
             >
               Explore products <ArrowRight aria-hidden="true" className="h-4 w-4" />
             </Link>
-            <a
-              href={waLink("Hi Arpit Traders, please share today's material rates.")}
-              target="_blank"
-              rel="noreferrer"
+            <Link
+              to="/quotation"
               className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-white/30 px-6 py-3 font-semibold text-white transition-colors hover:bg-white/10"
             >
-              <MessageCircle aria-hidden="true" className="h-5 w-5" /> Get today's rates
-            </a>
+              <ClipboardList aria-hidden="true" className="h-5 w-5" /> Request quotation
+            </Link>
           </div>
           <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-white/15 pt-6 text-sm text-white/75">
             <a href={telLink} className="inline-flex items-center gap-2 hover:text-white">

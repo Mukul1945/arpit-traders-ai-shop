@@ -46,6 +46,7 @@ export function Footer() {
               { to: "/gallery", label: "Gallery" },
               { to: "/blogs", label: "Guides" },
               { to: "/contact", label: "Contact" },
+              { to: "/quotation", label: "Request quotation" },
             ].map((l) => (
               <li key={l.to}>
                 <Link

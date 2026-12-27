@@ -3,7 +3,6 @@ import { useState } from "react";
 import { Search, X, PackageSearch, ArrowRight } from "lucide-react";
 import { SiteLayout } from "@/components/site/SiteLayout";
 import { pageMeta, breadcrumbSchema, collectionSchema, jsonLd } from "@/lib/seo";
-import { waLink } from "@/lib/site-config";
 import { categories, filterCatalog, catalog } from "@/features/products/catalog";
 import { ProductCard } from "@/features/products/ProductCard";
 
@@ -171,14 +170,12 @@ function ProductsPage() {
               Share your requirements with the shop for a personalized quote.
             </p>
           </div>
-          <a
-            href={waLink("Hi Arpit Traders, I need a building material quotation.")}
-            target="_blank"
-            rel="noreferrer"
+          <Link
+            to="/quotation"
             className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-primary-glow px-5 py-3 font-bold text-slate-950"
           >
             Request quote <ArrowRight aria-hidden="true" className="h-4 w-4" />
-          </a>
+          </Link>
         </div>
       </section>
     </SiteLayout>

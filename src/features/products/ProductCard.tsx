@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, MessageCircle } from "lucide-react";
 import { waLink } from "@/lib/site-config";
+import { QuoteButton } from "@/features/quotation/QuoteButton";
 import type { CatalogProduct } from "./catalog";
 
 export function ProductCard({ product }: { product: CatalogProduct }) {
@@ -35,6 +36,9 @@ export function ProductCard({ product }: { product: CatalogProduct }) {
         <p className="mt-3 flex-1 text-xs text-muted-foreground">
           {product.specifications.slice(0, 2).join(" · ")}
         </p>
+        <div className="mt-4">
+          <QuoteButton slug={product.slug} title={product.title} />
+        </div>
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
           <Link
             to="/products/$slug"
