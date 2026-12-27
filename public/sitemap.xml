@@ -24,4 +24,25 @@
     <changefreq>yearly</changefreq>
     <priority>0.8</priority>
   </url>
+  <url>
+    <loc>https://arpit-traders-ai-shop.vercel.app/products/acc-cement</loc>
+  </url>
+  <url>
+    <loc>https://arpit-traders-ai-shop.vercel.app/products/steel-tmt-bars</loc>
+  </url>
+  <url>
+    <loc>https://arpit-traders-ai-shop.vercel.app/products/paras-pipes</loc>
+  </url>
+  <url>
+    <loc>https://arpit-traders-ai-shop.vercel.app/products/water-tanks</loc>
+  </url>
+  <url>
+    <loc>https://arpit-traders-ai-shop.vercel.app/products/bathroom-fittings</loc>
+  </url>
+  <url>
+    <loc>https://arpit-traders-ai-shop.vercel.app/products/sanitary-ware</loc>
+  </url>
+  <url>
+    <loc>https://arpit-traders-ai-shop.vercel.app/products/plumbing-materials</loc>
+  </url>
 </urlset>

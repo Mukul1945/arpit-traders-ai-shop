@@ -42,8 +42,8 @@ export function ProductCategories() {
               }}
             >
               <Link
-                to="/products"
-                hash={product.slug}
+                to="/products/$slug"
+                params={{ slug: product.slug }}
                 className="group flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card transition-shadow hover:shadow-[var(--shadow-card)] focus-visible:outline-2 focus-visible:outline-offset-2"
               >
                 <div className="aspect-[4/3] overflow-hidden bg-muted">
@@ -129,8 +129,8 @@ export function FeaturedProducts() {
                 </p>
                 <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
                   <Link
-                    to="/products"
-                    hash={product.slug}
+                    to="/products/$slug"
+                    params={{ slug: product.slug }}
                     className="inline-flex items-center gap-1 text-sm font-bold text-secondary hover:underline"
                   >
                     View details <ArrowRight aria-hidden="true" className="h-4 w-4" />

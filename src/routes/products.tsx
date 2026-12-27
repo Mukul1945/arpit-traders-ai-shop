@@ -1,135 +1,164 @@
-﻿import { createFileRoute } from "@tanstack/react-router";
-import { motion } from "framer-motion";
-import { MessageCircle, CheckCircle2, Settings2, Layers } from "lucide-react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState } from "react";
+import { Search, X, PackageSearch, ArrowRight } from "lucide-react";
 import { SiteLayout } from "@/components/site/SiteLayout";
-import { SectionHeading } from "@/components/site/SectionHeading";
-import { products } from "@/lib/products";
-import { site, waLink } from "@/lib/site-config";
 import { pageMeta } from "@/lib/seo";
+import { waLink } from "@/lib/site-config";
+import { categories, filterCatalog } from "@/features/products/catalog";
+import { ProductCard } from "@/features/products/ProductCard";
 
 export const Route = createFileRoute("/products")({
   head: () =>
     pageMeta({
       title: "Building Materials in Bijnor - Cement, Pipes, Steel | Arpit Traders",
       description:
-        "Buy ACC Cement, Paras Pipes, TMT steel bars, Himgiri water tanks, bathroom fittings, sanitary ware and plumbing material from Arpit Traders in Bundki, Bijnor 246762.",
+        "Browse ACC Cement, Paras Pipes, TMT steel, Himgiri water tanks, bathroom fittings, sanitary ware and plumbing materials at Arpit Traders in Bundki, Bijnor.",
       path: "/products",
     }),
   component: ProductsPage,
 });
 
 function ProductsPage() {
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState("all");
+  const [sort, setSort] = useState("featured");
+  const visible = filterCatalog(query, category, sort);
+
+  function reset() {
+    setQuery("");
+    setCategory("all");
+    setSort("featured");
+  }
+
   return (
     <SiteLayout>
-      <section className="relative overflow-hidden bg-secondary py-20 text-secondary-foreground md:py-28">
-        <div className="absolute inset-0 opacity-20" aria-hidden>
-          <div className="absolute -left-20 top-10 h-72 w-72 rounded-full bg-primary blur-3xl" />
-        </div>
-        <div className="relative mx-auto max-w-7xl px-4 text-center lg:px-8">
-          <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-primary/20 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-primary-glow">
-            Our Products
-          </div>
-          <h1 className="text-4xl font-extrabold sm:text-5xl md:text-6xl">
-            Building materials in <span className="text-primary">Bundki and Nagina</span>
+      <section className="bg-secondary text-secondary-foreground">
+        <div className="mx-auto max-w-7xl px-4 py-12 md:py-16 lg:px-8">
+          <nav
+            aria-label="Breadcrumb"
+            className="mb-5 flex items-center gap-2 text-sm text-white/75"
+          >
+            <Link to="/" className="hover:underline">
+              Home
+            </Link>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">Products</span>
+          </nav>
+          <h1 className="max-w-3xl text-4xl font-extrabold tracking-tight md:text-5xl">
+            Building materials <span className="text-primary-glow">in Bundki &amp; Nagina</span>
           </h1>
-          <p className="mx-auto mt-4 max-w-2xl opacity-80">
-            Original ACC Cement, Paras Pipes, TMT steel, water tanks, sanitary ware and plumbing
-            supplies for homes, shops and construction sites near Nagina-Najibabad Road.
+          <p className="mt-4 max-w-2xl leading-7 text-white/80">
+            Browse cement, pipes, steel, water storage and finishing materials. Ask our team to
+            confirm current rates, variants and availability.
           </p>
         </div>
       </section>
-
-      <section className="mx-auto max-w-7xl px-4 py-16 md:py-24 lg:px-8">
-        <SectionHeading
-          eyebrow="Product Range"
-          title={
-            <>
-              Buy construction material from{" "}
-              <span className="text-primary">Arpit Traders</span>
-            </>
-          }
-          description={`Call ${site.phone} or send your material list on WhatsApp for current rates, availability and delivery support around Bundki and Nagina.`}
-        />
-        <div className="space-y-16">
-          {products.map((p, i) => (
-            <motion.article
-              key={p.slug}
-              id={p.slug}
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-80px" }}
-              transition={{ duration: 0.5 }}
-              className={`grid scroll-mt-24 gap-10 rounded-3xl border border-border bg-card p-6 shadow-[var(--shadow-card)] md:grid-cols-2 md:p-10 ${
-                i % 2 === 1 ? "md:[&>div:first-child]:order-2" : ""
-              }`}
-            >
-              <div className="overflow-hidden rounded-2xl bg-muted">
-                <img
-                  src={p.image}
-                  loading="lazy"
-                  width={1024}
-                  height={1024}
-                  alt={p.title}
-                  className="h-full w-full object-cover transition-transform duration-700 hover:scale-105"
+      <section className="mx-auto max-w-7xl px-4 py-10 md:py-14 lg:px-8">
+        <div className="rounded-2xl border border-border bg-card p-4 sm:p-6">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+            <label className="flex-1">
+              <span className="mb-2 block text-sm font-bold text-secondary">Search materials</span>
+              <span className="flex items-center gap-2 rounded-xl border border-border px-3 focus-within:ring-2 focus-within:ring-primary">
+                <Search aria-hidden="true" className="h-5 w-5 text-muted-foreground" />
+                <input
+                  type="search"
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  placeholder="Try CPVC, 50 kg, water tank…"
+                  className="min-w-0 flex-1 bg-transparent py-3 outline-none"
                 />
-              </div>
-              <div>
-                <div className="mb-2 inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-primary">
-                  Premium Quality
-                </div>
-                <h2 className="text-2xl font-extrabold text-secondary md:text-3xl">{p.title}</h2>
-                <p className="mt-3 text-muted-foreground">{p.description}</p>
-                <p className="mt-3 rounded-2xl border border-primary/20 bg-primary/5 p-4 text-sm font-medium text-secondary">
-                  {p.localIntro}
-                </p>
-
-                <div className="mt-6 grid gap-5 sm:grid-cols-2">
-                  <FeatureBlock icon={CheckCircle2} title="Advantages" items={p.advantages} />
-                  <FeatureBlock icon={Settings2} title="Specifications" items={p.specifications} />
-                </div>
-                <div className="mt-5">
-                  <FeatureBlock icon={Layers} title="Applications" items={p.applications} />
-                </div>
-
-                <a
-                  href={waLink(`Hi Arpit Traders, I'd like to enquire about ${p.title}.`)}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="mt-7 inline-flex items-center gap-2 rounded-full bg-whatsapp px-6 py-3 text-sm font-bold text-white transition-transform hover:scale-105"
-                >
-                  <MessageCircle className="h-4 w-4" /> Ask Today's Price
-                </a>
-              </div>
-            </motion.article>
-          ))}
+                {query && (
+                  <button
+                    type="button"
+                    aria-label="Clear search"
+                    onClick={() => setQuery("")}
+                    className="p-2"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                )}
+              </span>
+            </label>
+            <label>
+              <span className="mb-2 block text-sm font-bold text-secondary">Sort by</span>
+              <select
+                value={sort}
+                onChange={(event) => setSort(event.target.value)}
+                className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm sm:w-44"
+              >
+                <option value="featured">Shop order</option>
+                <option value="az">Name A–Z</option>
+                <option value="za">Name Z–A</option>
+              </select>
+            </label>
+          </div>
+          <div role="group" aria-label="Filter by category" className="mt-5 flex flex-wrap gap-2">
+            {[{ id: "all", name: "All materials" }, ...categories].map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                aria-pressed={category === item.id}
+                onClick={() => setCategory(item.id)}
+                className={`rounded-lg border px-3 py-2 text-sm font-semibold transition-colors ${category === item.id ? "border-secondary bg-secondary text-white" : "border-border text-secondary hover:bg-muted"}`}
+              >
+                {item.name}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="my-6 flex flex-wrap items-center justify-between gap-2">
+          <p role="status" className="text-sm font-medium text-muted-foreground">
+            {visible.length} material {visible.length === 1 ? "range" : "ranges"}
+          </p>
+          {(query || category !== "all" || sort !== "featured") && (
+            <button
+              type="button"
+              onClick={reset}
+              className="text-sm font-bold text-secondary underline"
+            >
+              Reset filters
+            </button>
+          )}
+        </div>
+        {visible.length ? (
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {visible.map((product) => (
+              <ProductCard key={product.slug} product={product} />
+            ))}
+          </div>
+        ) : (
+          <div className="rounded-2xl border border-dashed border-border py-16 text-center">
+            <PackageSearch aria-hidden="true" className="mx-auto h-10 w-10 text-muted-foreground" />
+            <h2 className="mt-4 text-xl font-bold text-secondary">No matching materials</h2>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Try a different search or clear your filters.
+            </p>
+            <button
+              type="button"
+              onClick={reset}
+              className="mt-5 rounded-lg bg-secondary px-5 py-3 font-bold text-white"
+            >
+              View all materials
+            </button>
+          </div>
+        )}
+        <div className="mt-10 flex flex-col items-start justify-between gap-4 rounded-2xl bg-secondary p-6 text-white sm:flex-row sm:items-center md:p-8">
+          <div>
+            <h2 className="text-xl font-bold">Need a complete material quotation?</h2>
+            <p className="mt-2 text-sm text-white/75">
+              Share your requirements with the shop for a personalized quote.
+            </p>
+          </div>
+          <a
+            href={waLink("Hi Arpit Traders, I need a building material quotation.")}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-primary-glow px-5 py-3 font-bold text-slate-950"
+          >
+            Request quote <ArrowRight aria-hidden="true" className="h-4 w-4" />
+          </a>
         </div>
       </section>
     </SiteLayout>
-  );
-}
-
-function FeatureBlock({
-  icon: Icon,
-  title,
-  items,
-}: {
-  icon: typeof CheckCircle2;
-  title: string;
-  items: string[];
-}) {
-  return (
-    <div>
-      <div className="mb-2 flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-secondary">
-        <Icon className="h-4 w-4 text-primary" /> {title}
-      </div>
-      <ul className="space-y-1.5 text-sm text-muted-foreground">
-        {items.map((it) => (
-          <li key={it} className="flex gap-2">
-            <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
-            {it}
-          </li>
-        ))}
-      </ul>
-    </div>
   );
 }

@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
 import { site } from "@/lib/site-config";
+import { catalog } from "@/features/products/catalog";
+import { getPublishedShorts } from "@/features/shorts/data";
 
 const BASE_URL = site.url;
 
@@ -21,6 +23,17 @@ export const Route = createFileRoute("/sitemap.xml")({
           { path: "/gallery", changefreq: "monthly", priority: "0.7", lastmod: "2026-07-31" },
           { path: "/contact", changefreq: "yearly", priority: "0.8", lastmod: "2026-07-31" },
         ];
+
+        entries.push(
+          ...catalog.map((product): SitemapEntry => ({ path: `/products/${product.slug}` })),
+        );
+        const videos = getPublishedShorts();
+        if (videos.length) {
+          entries.push(
+            { path: "/shorts" },
+            ...videos.map((video): SitemapEntry => ({ path: `/shorts/${video.slug}` })),
+          );
+        }
 
         const urls = entries.map((e) =>
           [

@@ -10,6 +10,7 @@ import {
   BrandsSection,
 } from "@/components/home/InformationSections";
 import { Testimonials, FAQSection, CTASection } from "@/components/home/CustomerSections";
+import { ShortsPreview } from "@/components/home/ShortsPreview";
 import { faqs } from "@/components/home/home-content";
 
 export const Route = createFileRoute("/")({
@@ -36,6 +37,7 @@ function HomePage() {
       <HeroSection />
       <TrustIndicators />
       <ProductCategories />
+      <ShortsPreview />
       <FeaturedProducts />
       <LocalSupplySection />
       <BrandsSection />

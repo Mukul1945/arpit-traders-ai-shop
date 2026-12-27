@@ -7,6 +7,7 @@ import { site, telLink } from "@/lib/site-config";
 const nav = [
   { to: "/", label: "Home" },
   { to: "/products", label: "Products" },
+  { to: "/shorts", label: "Shorts" },
   { to: "/gallery", label: "Gallery" },
   { to: "/contact", label: "Contact" },
 ] as const;
@@ -49,7 +50,7 @@ export function Header() {
           </div>
         </Link>
 
-        <nav className="hidden items-center gap-1 md:flex">
+        <nav className="hidden items-center gap-1 lg:flex">
           {nav.map((n) => (
             <Link
               key={n.to}
@@ -57,7 +58,7 @@ export function Header() {
               activeOptions={{ exact: n.to === "/" }}
               activeProps={{ className: "text-primary" }}
               inactiveProps={{ className: "text-secondary hover:text-primary" }}
-              className="rounded-md px-4 py-2 text-sm font-semibold transition-colors"
+              className="rounded-md px-3 py-2 text-sm font-semibold transition-colors"
             >
               {n.label}
             </Link>
@@ -74,7 +75,7 @@ export function Header() {
           aria-label={open ? "Close navigation menu" : "Open navigation menu"}
           aria-expanded={open}
           aria-controls="mobile-site-nav"
-          className="md:hidden inline-flex h-10 w-10 items-center justify-center rounded-md text-secondary"
+          className="lg:hidden inline-flex h-10 w-10 items-center justify-center rounded-md text-secondary"
           onClick={() => setOpen((o) => !o)}
         >
           {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
@@ -82,7 +83,7 @@ export function Header() {
       </div>
 
       {open && (
-        <div id="mobile-site-nav" className="border-t border-border bg-background md:hidden">
+        <div id="mobile-site-nav" className="border-t border-border bg-background lg:hidden">
           <nav className="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-3">
             {nav.map((n) => (
               <Link

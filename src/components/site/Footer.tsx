@@ -42,6 +42,7 @@ export function Footer() {
             {[
               { to: "/", label: "Home" },
               { to: "/products", label: "Products" },
+              { to: "/shorts", label: "Shorts" },
               { to: "/gallery", label: "Gallery" },
               { to: "/contact", label: "Contact" },
             ].map((l) => (
