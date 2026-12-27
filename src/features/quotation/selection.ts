@@ -1,5 +1,4 @@
 import { useSyncExternalStore } from "react";
-import { getProduct } from "@/features/products/catalog";
 
 const key = "arpit-traders-quotation-v1";
 const eventName = "arpit-quotation-change";
@@ -13,7 +12,12 @@ export function parseSelection(value: string): string[] {
     if (!Array.isArray(raw)) return [];
     return [
       ...new Set(
-        raw.filter((slug): slug is string => typeof slug === "string" && Boolean(getProduct(slug))),
+        raw.filter(
+          (slug): slug is string =>
+            typeof slug === "string" &&
+            /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) &&
+            slug.length <= 100,
+        ),
       ),
     ];
   } catch {
@@ -56,7 +60,7 @@ function save(slugs: string[]) {
 }
 
 export function toggleQuotationItem(slug: string) {
-  if (!getProduct(slug)) return;
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length > 100) return;
   const current = parseSelection(snapshot());
   save(current.includes(slug) ? current.filter((item) => item !== slug) : [...current, slug]);
 }

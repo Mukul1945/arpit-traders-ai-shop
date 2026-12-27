@@ -1,19 +1,29 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowLeft, MessageCircle, Share2, Copy } from "lucide-react";
 import { useState } from "react";
+import { loadCatalog, loadPublishedShorts } from "@/features/products/public-catalog";
+import { CatalogError, CatalogPending } from "@/features/products/CatalogError";
 import { SiteLayout } from "@/components/site/SiteLayout";
 import { pageMeta, videoSchema, jsonLd } from "@/lib/seo";
 import { waLink } from "@/lib/site-config";
-import { getPublishedShort, getPublishedShorts } from "@/features/shorts/data";
 import { VideoPlayer } from "@/features/shorts/VideoPlayer";
 import { ShortCard } from "@/features/shorts/ShortCard";
-import { getProduct, type CatalogProduct } from "@/features/products/catalog";
 
 export const Route = createFileRoute("/shorts_/$slug")({
-  loader: ({ params }) => {
-    const video = getPublishedShort(params.slug);
+  staleTime: 0,
+  headers: () => ({ "Cache-Control": "no-store" }),
+  errorComponent: CatalogError,
+  pendingComponent: CatalogPending,
+
+  loader: async ({ params }) => {
+    const [videos, { products }] = await Promise.all([loadPublishedShorts(), loadCatalog()]);
+    const video = videos.find((v) => v.slug === params.slug);
     if (!video) throw notFound();
-    return video;
+    return {
+      ...video,
+      related: videos.filter((v) => v.slug !== video.slug),
+      products: products.filter((p) => video.productSlugs.includes(p.slug)),
+    };
   },
   head: ({ loaderData }) =>
     loaderData
@@ -38,10 +48,7 @@ export const Route = createFileRoute("/shorts_/$slug")({
 function WatchPage() {
   const video = Route.useLoaderData();
   const [feedback, setFeedback] = useState("");
-  const products = video.productSlugs
-    .map(getProduct)
-    .filter((item): item is CatalogProduct => Boolean(item));
-  const related = getPublishedShorts().filter((item) => item.slug !== video.slug);
+  const { products, related } = video;
   async function share() {
     try {
       if (navigator.share) await navigator.share({ title: video.title, url: window.location.href });

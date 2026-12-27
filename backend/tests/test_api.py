@@ -93,6 +93,10 @@ def test_admin_product_lifecycle(client):
     assert client.get("/api/v1/products/test-product").status_code == 404
     assert client.put(f"{path}/{product_id}", json={**item, "status": "published"}, headers=auth()).status_code == 200
     assert client.get("/api/v1/products/test-product").status_code == 200
+    assert client.put(f"{path}/{product_id}", json={**item, "title": "Updated title", "status": "published"}, headers=auth()).status_code == 200
+    assert client.get("/api/v1/products/test-product").json()["title"] == "Updated title"
+    assert any(p["title"] == "Updated title" for p in client.get("/api/v1/products").json())
+    assert client.get("/api/v1/products").headers["cache-control"] == "no-store"
     assert client.delete(f"{path}/{product_id}", headers=auth()).status_code == 204
     assert client.get("/api/v1/products/test-product").status_code == 404
 
@@ -163,11 +167,19 @@ def test_media_upload_owner_only_and_image_attach(media_client):
     assert c.post(path + "/complete", json={"ticket": ticket}, headers=auth()).json() == r.json()
     assert c.get(path + "/product/" + product["id"], headers=auth()).json() == r.json()
     assert c.get(path + "/product/" + product["id"]).status_code == 401
+    detail = c.get("/api/v1/products/" + product["slug"]).json()
+    assert detail["image_urls"] == [r.json()[0]["secure_url"]]
+    assert next(p for p in c.get("/api/v1/products").json() if p["id"] == product["id"])["image_urls"] == detail["image_urls"]
+    assert "image_urls" not in c.get("/api/v1/admin/products", headers=auth()).json()[0]
 
 
 def test_video_upload_stays_draft(media_client):
     c = media_client
     video = c.get("/api/v1/admin/videos", headers=auth()).json()[0]
+    publish = f"/api/v1/admin/videos/{video['id']}/publish"
+    assert c.post(publish).status_code == 401
+    assert c.post(publish, headers=auth("other")).status_code == 403
+    assert c.post(publish, headers=auth()).status_code == 409
     payload = {"kind": "video", "target_id": video["id"], "size": 4096, "mime_type": "video/mp4"}
     signed = c.post("/api/v1/admin/media/sign", json=payload, headers=auth())
     assert signed.status_code == 200, signed.text
@@ -178,6 +190,11 @@ def test_video_upload_stays_draft(media_client):
     assert c.get("/api/v1/videos").json() == []
     after = next(v for v in c.get("/api/v1/admin/videos", headers=auth()).json() if v["id"] == video["id"])
     assert after["status"] == "draft" and after["media_id"] and after["poster_id"]
+    assert c.post(publish, headers=auth()).status_code == 200
+    public = c.get("/api/v1/videos").json()
+    assert len(public) == 1 and public[0]["slug"] == video["slug"]
+    assert c.get("/api/v1/videos/" + video["slug"]).json() == public[0]
+    assert c.post(publish, headers=auth()).status_code == 409
 
 
 def test_media_rejects_unverified_provider_metadata(monkeypatch):

@@ -295,8 +295,8 @@ function AdminPage() {
             ))}
           </div>
           <p className="mt-4 rounded-lg border border-border bg-card p-3 text-sm text-muted-foreground">
-            Catalog records are editable here. The existing public catalog is still static until
-            frontend integration is approved.
+            Published records appear on the public catalog when the website is connected to this
+            API. Draft and archived products stay hidden.
           </p>
           {error && (
             <p
@@ -539,8 +539,8 @@ function AdminPage() {
                   <CloudUpload className="h-6 w-6 shrink-0" />
                   <p>
                     Create a video draft, then upload its MP4. A thumbnail is generated from the
-                    video. Publication remains disabled until the public catalog integration is
-                    approved.
+                    video. Review the media before publishing. Publishing requires the video and
+                    thumbnail.
                   </p>
                 </div>
                 <form
@@ -611,6 +611,23 @@ function AdminPage() {
                         >
                           <CloudUpload className="h-4 w-4" />{" "}
                           {v.media_id ? "View media" : "Upload video"}
+                        </button>
+                      )}
+                      {v.status === "draft" && v.media_id && v.poster_id && (
+                        <button
+                          disabled={busy}
+                          className="rounded-lg bg-secondary px-3 py-2 text-xs font-bold text-white"
+                          onClick={() => {
+                            if (window.confirm(`Publish "${v.title}" on the public website?`)) {
+                              void action(async () => {
+                                await request(`/api/v1/admin/videos/${v.id}/publish`, token, {
+                                  method: "POST",
+                                });
+                              }, "Video published.");
+                            }
+                          }}
+                        >
+                          Publish video
                         </button>
                       )}
                     </div>

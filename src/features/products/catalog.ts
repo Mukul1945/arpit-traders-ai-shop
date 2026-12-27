@@ -10,7 +10,7 @@ export const categories = [
   { id: "plumbing", name: "Plumbing", slug: "plumbing-materials" },
 ] as const;
 
-export type CategoryId = (typeof categories)[number]["id"];
+export type CategoryId = string;
 export type CatalogProduct = Product & { category: CategoryId; categoryName: string };
 
 // Existing entries are material ranges, not individual SKU or inventory records.
@@ -23,9 +23,9 @@ export function getProduct(slug: string) {
   return catalog.find((product) => product.slug === slug);
 }
 
-export function filterCatalog(query: string, category: string, sort: string) {
+export function filterCatalog(query: string, category: string, sort: string, source = catalog) {
   const tokens = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
-  const result = catalog.filter((product) => {
+  const result = source.filter((product) => {
     if (category !== "all" && product.category !== category) return false;
     const searchable = [
       product.title,

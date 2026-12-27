@@ -1,25 +1,30 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Clapperboard } from "lucide-react";
+import { loadShortsPage, dynamicCatalog } from "@/features/products/public-catalog";
+import { CatalogError, CatalogPending } from "@/features/products/CatalogError";
 import { SiteLayout } from "@/components/site/SiteLayout";
 import { pageMeta } from "@/lib/seo";
-import { getPublishedShorts, shorts } from "@/features/shorts/data";
 import { ShortCard } from "@/features/shorts/ShortCard";
 import { LocalVideoPreview } from "@/features/shorts/LocalVideoPreview";
 
 export const Route = createFileRoute("/shorts")({
-  head: () =>
+  staleTime: 0,
+  headers: () => ({ "Cache-Control": "no-store" }),
+  errorComponent: CatalogError,
+  pendingComponent: CatalogPending,
+  loader: loadShortsPage,
+  head: ({ loaderData }) =>
     pageMeta({
       title: "Shorts & Product Videos | Arpit Traders",
       description:
         "Product showcases and construction material videos from Arpit Traders in Bundki and Nagina.",
       path: "/shorts",
-      robots: getPublishedShorts().length ? "index, follow" : "noindex, follow",
+      robots: loaderData?.published.length ? "index, follow" : "noindex, follow",
     }),
   component: ShortsPage,
 });
 function ShortsPage() {
-  const published = getPublishedShorts();
-  const videos = published.length ? published : shorts;
+  const { published, videos } = Route.useLoaderData();
   return (
     <SiteLayout>
       <section className="bg-secondary py-12 text-white md:py-16">
@@ -41,7 +46,7 @@ function ShortsPage() {
             </h2>
             {!published.length && (
               <p className="mt-2 text-sm text-muted-foreground">
-                Promotional videos are being prepared. Preview images below are illustrative.
+                Promotional videos are being prepared.
               </p>
             )}
           </div>
@@ -57,7 +62,7 @@ function ShortsPage() {
             <ShortCard key={video.slug} video={video} />
           ))}
         </div>
-        {import.meta.env.DEV && <LocalVideoPreview />}
+        {import.meta.env.DEV && !dynamicCatalog && <LocalVideoPreview />}
       </section>
     </SiteLayout>
   );

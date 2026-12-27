@@ -80,7 +80,7 @@ review rather than automatically rotating a working runtime credential.
 
    Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in `.env.local` and restart Vite. The development API base is `http://localhost:8000`. Match the frontend port to an allowed CORS origin.
 5. Open `http://localhost:8080/admin` (or the URL Vite prints plus `/admin`). Sign in with your own account. FastAPI checks the authenticated UUID on every admin request; other authenticated users cannot access administrative data.
-6. Test catalog operations using disposable local records. Sign out when finished. Sessions are memory-only and a refresh requires login again. Media uploads are available when configured; video publication and public cloud catalog integration are not enabled yet.
+6. Test catalog operations using disposable local records. Sign out when finished. Sessions are memory-only and a refresh requires login again. Media uploads are available when configured; public catalog integration uses the configured API URL.
 
 A production preview requires an HTTPS API URL. Never put the database URL, owner ID, Cloudinary secret, or Supabase service-role key in frontend variables. Local HTTP API access is development-only.
 
@@ -95,10 +95,10 @@ A production preview requires an HTTPS API URL. Never put the database URL, owne
 - Owner-only product list, create, replace, archive; category create
 - Owner-only video list and draft creation
 
-The public storefront is still static; it will be connected once cloud data/media is available.
+The public storefront loads published records when VITE_API_BASE_URL is set.
 Enquiry tables exist but public enquiry submission is intentionally not enabled until
 spam prevention, privacy/retention choices and a secure admin list are implemented.
-Video publication is intentionally disabled until owner approval of the public catalog integration.
+Video publication is owner-only and requires verified video media and poster. PostgreSQL additionally requires the opt-in development migration below.
 
 ## Cloudinary media uploads (owner only)
 
@@ -115,7 +115,7 @@ Video publication is intentionally disabled until owner approval of the public c
 4. Clicking Upload to Cloudinary sends your file to the cloud. These are public
    delivery assets: anyone who obtains the delivery URL may view them, even
    if the catalog record is a draft. Use only approved promotional material.
-   Public website integration and video publication are still disabled.
+   Uploading alone does not publish a video.
 5. The owner endpoint signs fixed fields only, with a random scoped public ID and
    no overwrite. The browser posts directly to Cloudinary (no large file proxy).
    The server authenticates every request and verifies actual asset ID, type,
@@ -134,7 +134,7 @@ ticket is shorter-lived and HMAC authenticated. Browser-level file-size and file
 type checks are repeated at server verification; direct upload can consume
 storage before verification. Use an owner-only account and monitor limits.
 Tests simulate Cloudinary responses; a real sample upload is required before
-production. Use Cloudinary optimized delivery when integrating the public catalog.
+production. The public catalog uses Cloudinary optimized product images.
 
 ## Testing
 
@@ -153,3 +153,34 @@ Before deploying: test migrations against actual Supabase PostgreSQL, configure 
 verify live Supabase Auth (including MFA), enforce HTTPS, choose production hosting, set exact CORS origins,
 verify real media uploads, enforce MFA, protect enquiry submissions, and perform public frontend integration tests.
 No production deployment is included in the foundation.
+
+## Phase 8.6 — local integration (development branch only)
+
+Keep your existing ignored environment files. Set the frontend root `.env.local`
+to `VITE_API_BASE_URL=http://127.0.0.1:8001` (if running FastAPI on port 8001).
+Start FastAPI from backend with `python -m uvicorn app.main:create_app --factory --reload --port 8001`
+and Vite from the repository root with `npm run dev`. When the API URL is configured,
+the home, products, detail, related links, quotations, shorts and sitemap use published
+API records. A failed API request shows an error, not old static products. If no API
+URL is configured, the original static website remains available. Reload or revisit
+the public page after saving an admin change; this is not a WebSocket live feed.
+The most recently attached product image is the cover; otherwise existing matching
+local images or a shop logo are used. No new cloud assets are required for text edits.
+
+Video publication: the code supports explicit owner confirmation after media upload.
+For PostgreSQL, apply `sql/video_publication_permissions.sql` once to a **separate development
+database** after the media permissions. Do not apply it to production as part of this
+phase. Without this migration, publishing remains blocked by the database permissions.
+Draft records are hidden from the catalog; Cloudinary delivery URLs themselves are public.
+No production deployment or real video publication is part of this change.
+
+For a repeatable frontend SSR check, build with a dummy HTTPS API URL and run the
+mock test from the repository root (PowerShell):
+```powershell
+$env:VITE_API_BASE_URL = "https://catalog.example.test"
+npm run build
+node scripts/test-dynamic-catalog.mjs
+Remove-Item Env:VITE_API_BASE_URL
+```
+This test runs locally against simulated records, including an edited product, an
+archived product, a published short, sitemap entries and API failures.

@@ -1,10 +1,10 @@
 import { Link } from "@tanstack/react-router";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, MessageCircle, PackageCheck } from "lucide-react";
-import { products } from "@/lib/products";
+import { catalog, type CatalogProduct } from "@/features/products/catalog";
 import { waLink } from "@/lib/site-config";
 
-export function ProductCategories() {
+export function ProductCategories({ products }: { products: CatalogProduct[] }) {
   const reduceMotion = useReducedMotion();
 
   return (
@@ -92,10 +92,18 @@ export function ProductCategories() {
   );
 }
 
-export function FeaturedProducts() {
-  const featured = products.filter((product) =>
-    ["acc-cement", "paras-pipes", "water-tanks"].includes(product.slug),
-  );
+export function FeaturedProducts({ products }: { products: CatalogProduct[] }) {
+  const featured = [
+    ...products.filter((product) => !catalog.some((item) => item.slug === product.slug)),
+    ...products.filter((product) =>
+      ["acc-cement", "paras-pipes", "water-tanks"].includes(product.slug),
+    ),
+    ...products.filter(
+      (product) =>
+        catalog.some((item) => item.slug === product.slug) &&
+        !["acc-cement", "paras-pipes", "water-tanks"].includes(product.slug),
+    ),
+  ].slice(0, 3);
 
   return (
     <section className="bg-muted/50">
@@ -105,8 +113,7 @@ export function FeaturedProducts() {
             Featured materials
           </h2>
           <p className="mt-3 text-muted-foreground">
-            Explore our cement, pipes and water storage range. Contact us for current stock and
-            rates.
+            Explore some of our building materials. Contact us for current stock and rates.
           </p>
         </div>
         <div className="grid gap-4 md:grid-cols-3 md:gap-5">

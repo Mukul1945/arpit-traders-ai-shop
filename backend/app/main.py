@@ -20,7 +20,7 @@ def create_app() -> FastAPI:
     @app.middleware("http")
     async def prevent_admin_caching(request: Request, call_next):
         response = await call_next(request)
-        if request.url.path.startswith("/api/v1/admin"):
+        if request.url.path.startswith("/api/v1/"):
             response.headers["Cache-Control"] = "no-store"
         return response
 

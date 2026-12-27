@@ -1,16 +1,23 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowRight, MessageCircle } from "lucide-react";
+import { loadCatalog } from "@/features/products/public-catalog";
+import { CatalogError, CatalogPending } from "@/features/products/CatalogError";
 import { SiteLayout } from "@/components/site/SiteLayout";
 import { pageMeta, breadcrumbSchema, jsonLd } from "@/lib/seo";
 import { getGuide } from "@/features/blog/data";
-import { getProduct, type CatalogProduct } from "@/features/products/catalog";
 import { waLink } from "@/lib/site-config";
 
 export const Route = createFileRoute("/blogs_/$slug")({
-  loader: ({ params }) => {
+  staleTime: 0,
+  headers: () => ({ "Cache-Control": "no-store" }),
+  errorComponent: CatalogError,
+  pendingComponent: CatalogPending,
+
+  loader: async ({ params }) => {
     const guide = getGuide(params.slug);
     if (!guide) throw notFound();
-    return guide;
+    const { products } = await loadCatalog();
+    return { ...guide, products: products.filter((p) => guide.productSlugs.includes(p.slug)) };
   },
   head: ({ loaderData }) =>
     loaderData
@@ -44,9 +51,7 @@ export const Route = createFileRoute("/blogs_/$slug")({
 });
 function GuidePage() {
   const guide = Route.useLoaderData();
-  const products = guide.productSlugs
-    .map(getProduct)
-    .filter((p): p is CatalogProduct => Boolean(p));
+  const { products } = guide;
   return (
     <SiteLayout>
       <div className="mx-auto max-w-4xl px-4 py-10 md:py-16">

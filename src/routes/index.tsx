@@ -1,4 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { loadCatalog, loadShortsPage } from "@/features/products/public-catalog";
+import { CatalogError, CatalogPending } from "@/features/products/CatalogError";
 import { SiteLayout } from "@/components/site/SiteLayout";
 import { faqSchema, pageMeta, jsonLd } from "@/lib/seo";
 import { HeroSection, TrustIndicators } from "@/components/home/HeroSection";
@@ -15,6 +17,14 @@ import { ShortsPreview } from "@/components/home/ShortsPreview";
 import { faqs } from "@/components/home/home-content";
 
 export const Route = createFileRoute("/")({
+  staleTime: 0,
+  headers: () => ({ "Cache-Control": "no-store" }),
+  errorComponent: CatalogError,
+  pendingComponent: CatalogPending,
+  loader: async () => {
+    const [catalog, shorts] = await Promise.all([loadCatalog(), loadShortsPage()]);
+    return { ...catalog, ...shorts };
+  },
   head: () => ({
     ...pageMeta({
       title: "Arpit Traders - Hardware & Building Material Shop in Bundki",
@@ -33,13 +43,14 @@ export const Route = createFileRoute("/")({
 });
 
 function HomePage() {
+  const { products, videos, published } = Route.useLoaderData();
   return (
     <SiteLayout>
       <HeroSection />
       <TrustIndicators />
-      <ProductCategories />
-      <ShortsPreview />
-      <FeaturedProducts />
+      <ProductCategories products={products} />
+      <ShortsPreview videos={videos} hasPublished={published.length > 0} />
+      <FeaturedProducts products={products} />
       <LocalSupplySection />
       <BrandsSection />
       <AboutSection />
