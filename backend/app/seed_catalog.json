@@ -1,0 +1,170 @@
+[
+  {
+    "slug": "acc-cement",
+    "title": "ACC Cement",
+    "description": "High-grade ACC Cement trusted across India for strong, durable and long-lasting construction. Ideal for residential, commercial and infrastructure projects.",
+    "advantages": [
+      "Superior compressive strength",
+      "Excellent durability & long life",
+      "Weather & moisture resistant",
+      "Consistent quality from a trusted brand"
+    ],
+    "specifications": [
+      "Grade: OPC 43 / 53, PPC",
+      "Pack: 50 kg HDPE bag",
+      "BIS Certified"
+    ],
+    "applications": [
+      "RCC slabs & columns",
+      "Plastering & masonry",
+      "Foundations & flooring"
+    ],
+    "local_intro": "Buy original ACC Cement from Arpit Traders in Bundki for house construction, RCC work, plastering and masonry projects around Nagina and nearby villages.",
+    "category_slug": "cement",
+    "category_name": "Cement"
+  },
+  {
+    "slug": "steel-tmt-bars",
+    "title": "Steel & TMT Bars",
+    "description": "Premium TMT (Thermo-Mechanically Treated) steel reinforcement bars engineered for high tensile strength and earthquake resistance.",
+    "advantages": [
+      "High tensile strength",
+      "Earthquake resistant ductility",
+      "Long life with rust resistance",
+      "Superior bonding with concrete"
+    ],
+    "specifications": [
+      "Grades: Fe-500, Fe-550, Fe-600",
+      "Sizes: 8 mm - 32 mm",
+      "IS 1786 conforming"
+    ],
+    "applications": [
+      "RCC structures",
+      "Bridges & flyovers",
+      "Residential & industrial buildings"
+    ],
+    "local_intro": "Get TMT steel bars for slabs, beams, columns and foundations with guidance on size selection for local construction sites in Bundki and Nagina.",
+    "category_slug": "steel",
+    "category_name": "Steel"
+  },
+  {
+    "slug": "paras-pipes",
+    "title": "Paras Pipes & Fittings",
+    "description": "Authorized dealer of Paras Pipes - premium PVC, UPVC, CPVC and SWR pipes with a complete range of leak-proof fittings. Strong, Durable, Reliable.",
+    "advantages": [
+      "100% leak-proof joints",
+      "Chemical & corrosion resistant",
+      "Long service life (50+ years)",
+      "Trusted Paras brand quality"
+    ],
+    "specifications": [
+      "PVC / UPVC / CPVC / SWR ranges",
+      "Sizes: 1/2\" - 6\"",
+      "Includes elbows, tees, sockets, valves"
+    ],
+    "applications": [
+      "Plumbing & water supply",
+      "Drainage & SWR",
+      "Agricultural & industrial use"
+    ],
+    "local_intro": "Buy Paras Pipes and Fittings near Nagina for home plumbing, drainage, borewell lines, agricultural use and complete water supply work.",
+    "category_slug": "pipes",
+    "category_name": "Pipes & fittings"
+  },
+  {
+    "slug": "water-tanks",
+    "title": "Himgiri Water Tanks",
+    "description": "Durable, food-grade plastic water storage tanks built to last. UV stabilised for outdoor use and available in multiple capacities.",
+    "advantages": [
+      "Strong triple-layer construction",
+      "100% food grade & safe",
+      "UV resistant - no algae growth",
+      "Long life & easy to clean"
+    ],
+    "specifications": [
+      "Capacities: 500 L - 5000 L",
+      "Triple / 4-layer variants",
+      "ISI Marked"
+    ],
+    "applications": [
+      "Rooftop water storage",
+      "Industrial & agricultural use",
+      "Underground sumps"
+    ],
+    "local_intro": "Choose Himgiri Water Tanks for rooftop and site water storage, with capacity options for homes, shops, farms and construction projects.",
+    "category_slug": "water-tanks",
+    "category_name": "Water tanks"
+  },
+  {
+    "slug": "bathroom-fittings",
+    "title": "Bathroom Fittings",
+    "description": "Premium chrome-finished bathroom fittings combining modern design with everyday durability.",
+    "advantages": [
+      "Premium modern design",
+      "Rust & tarnish resistant",
+      "Mirror-finish chrome plating",
+      "Easy installation & low maintenance"
+    ],
+    "specifications": [
+      "Brass body construction",
+      "Chrome / matte finishes",
+      "Standard CP fittings"
+    ],
+    "applications": [
+      "Bathrooms & showers",
+      "Kitchen sinks",
+      "Wash areas"
+    ],
+    "local_intro": "Select bathroom fittings for new homes, renovation work, wash areas and kitchens with practical guidance on finish, durability and budget.",
+    "category_slug": "bathroom",
+    "category_name": "Bathroom fittings"
+  },
+  {
+    "slug": "sanitary-ware",
+    "title": "Sanitary Ware",
+    "description": "Complete range of premium sanitary ware including wash basins, toilets, urinals and accessories with elegant finishes.",
+    "advantages": [
+      "Premium ceramic finish",
+      "Easy to clean & hygienic",
+      "Modern aesthetic designs",
+      "Long-lasting glaze"
+    ],
+    "specifications": [
+      "Vitreous china ceramic",
+      "Wall-hung & floor-mounted",
+      "EWC / IWC variants"
+    ],
+    "applications": [
+      "Residential bathrooms",
+      "Hotels & commercial spaces",
+      "Public washrooms"
+    ],
+    "local_intro": "Find sanitary ware for bathrooms, commercial washrooms and home renovation projects, including basins, toilets and matching accessories.",
+    "category_slug": "sanitary",
+    "category_name": "Sanitary ware"
+  },
+  {
+    "slug": "plumbing-materials",
+    "title": "Plumbing Materials",
+    "description": "End-to-end plumbing solutions - brass fittings, valves, taps, tapes, adhesives and accessories from trusted brands, all under one roof.",
+    "advantages": [
+      "Complete plumbing solution",
+      "Trusted brand-name products",
+      "Wide variety in stock",
+      "Expert guidance available"
+    ],
+    "specifications": [
+      "Brass & PVC fittings",
+      "Ball valves & gate valves",
+      "Adhesives, tapes & tools"
+    ],
+    "applications": [
+      "New construction plumbing",
+      "Repairs & renovations",
+      "Commercial maintenance"
+    ],
+    "local_intro": "Get complete plumbing material in Bundki, including fittings, valves, tapes, adhesives and tools for new construction and repair work.",
+    "category_slug": "plumbing",
+    "category_name": "Plumbing"
+  }
+]
