@@ -6,7 +6,7 @@ export const site = {
   name: "Arpit Traders",
   tagline: "Your Trusted Building Material Partner",
   url: "https://arpit-traders-ai-shop.vercel.app",
-  ogImage: "/assets/hero-store.jpg",
+  ogImage: "/share/arpit-traders.jpg",
   description:
     "Arpit Traders - hardware and building material supplier near Bundki, Najibabad Road, Bijnor 246762. Authorized dealer for ACC Cement and Paras Pipes with TMT steel bars, water tanks, sanitary ware and plumbing material. Serving customers for 20+ years.",
   phone: "8650311815",

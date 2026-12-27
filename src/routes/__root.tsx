@@ -12,8 +12,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { absoluteUrl, site } from "../lib/site-config";
-import { localBusinessSchema } from "../lib/seo";
-import logo from "@/assets/logo.png";
+import { localBusinessSchema, jsonLd } from "../lib/seo";
 
 function NotFoundComponent() {
   return (
@@ -37,7 +36,7 @@ function NotFoundComponent() {
   );
 }
 
-function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
+function ErrorComponent({ error, reset }: { error: unknown; reset: () => void }) {
   console.error(error);
   const router = useRouter();
   useEffect(() => {
@@ -80,30 +79,32 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Arpit Traders - Hardware & Building Material Supplier in bundki" },
+      { title: "Arpit Traders - Hardware & Building Material Supplier in Bundki" },
       { name: "description", content: site.description },
       { name: "author", content: site.name },
+      { name: "robots", content: "noindex, follow" },
       { name: "theme-color", content: "#ff7b30" },
       { property: "og:site_name", content: site.name },
       { property: "og:type", content: "website" },
       { property: "og:image", content: absoluteUrl(site.ogImage) },
       { name: "twitter:card", content: "summary_large_image" },
     ],
-   links: [
-  {
-    rel: "stylesheet",
-    href: appCss,
-  },
-  {
-    rel: "icon",
-    type: "image/png",
-    href: logo,
-  },
-],
+    links: [
+      {
+        rel: "stylesheet",
+        href: appCss,
+      },
+      {
+        rel: "icon",
+        type: "image/png",
+        href: "/favicon.png",
+        sizes: "48x48",
+      },
+    ],
     scripts: [
       {
         type: "application/ld+json",
-        children: JSON.stringify(localBusinessSchema),
+        children: jsonLd(localBusinessSchema),
       },
     ],
   }),

@@ -1,4 +1,4 @@
-﻿import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { Phone, MessageCircle, MapPin, Clock, Send, CheckCircle2, Mail } from "lucide-react";
@@ -30,10 +30,11 @@ const schema = z.object({
 function ContactPage() {
   const [form, setForm] = useState({ name: "", phone: "", message: "" });
   const [errors, setErrors] = useState<Partial<Record<keyof typeof form, string>>>({});
-  const [sent, setSent] = useState(false);
+  const [prepared, setPrepared] = useState("");
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
+    setPrepared("");
     const result = schema.safeParse(form);
     if (!result.success) {
       const errs: typeof errors = {};
@@ -50,7 +51,7 @@ function ContactPage() {
       result.data.message,
     )}`;
     window.open(`${site.whatsappUrl}?text=${text}`, "_blank", "noopener,noreferrer");
-    setSent(true);
+    setPrepared(`${site.whatsappUrl}?text=${text}`);
   }
 
   return (
@@ -117,22 +118,37 @@ function ContactPage() {
               Send your building material list
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              Share your cement, pipe, steel or plumbing requirement and we will receive it on
-              WhatsApp instantly.
+              Share your cement, pipe, steel or plumbing requirement via WhatsApp. You will need to
+              press Send in WhatsApp.
             </p>
 
-            {sent && (
+            {prepared && (
               <div className="mt-5 flex items-start gap-3 rounded-xl border border-whatsapp/30 bg-whatsapp/10 p-4 text-sm text-secondary">
                 <CheckCircle2 className="mt-0.5 h-5 w-5 text-whatsapp" />
                 <div>
-                  <div className="font-semibold">WhatsApp opened!</div>
+                  <div className="font-semibold">Your WhatsApp message is prepared.</div>
                   <div className="text-muted-foreground">
-                    Hit send in WhatsApp to deliver your message.
+                    If WhatsApp opened, press Send to deliver your message. If it did not, use the
+                    prepared link below.
                   </div>
+                  <a
+                    href={prepared}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mt-2 inline-block font-bold underline"
+                  >
+                    Open prepared message
+                  </a>
                 </div>
               </div>
             )}
 
+            <Link
+              to="/quotation"
+              className="mt-4 inline-flex text-sm font-bold text-secondary underline"
+            >
+              Build a multi-product quotation instead
+            </Link>
             <form onSubmit={submit} className="mt-6 space-y-4" noValidate>
               <Field
                 label="Your name"
@@ -140,9 +156,13 @@ function ContactPage() {
                 input={
                   <input
                     type="text"
+                    autoComplete="name"
                     value={form.name}
                     maxLength={80}
-                    onChange={(e) => setForm({ ...form, name: e.target.value })}
+                    onChange={(e) => {
+                      setPrepared("");
+                      setForm({ ...form, name: e.target.value });
+                    }}
                     placeholder="e.g. Rajesh Kumar"
                     className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
                   />
@@ -154,9 +174,13 @@ function ContactPage() {
                 input={
                   <input
                     type="tel"
+                    autoComplete="tel"
                     value={form.phone}
                     maxLength={15}
-                    onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                    onChange={(e) => {
+                      setPrepared("");
+                      setForm({ ...form, phone: e.target.value });
+                    }}
                     placeholder="10-digit mobile number"
                     className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
                   />
@@ -170,7 +194,10 @@ function ContactPage() {
                     value={form.message}
                     rows={5}
                     maxLength={800}
-                    onChange={(e) => setForm({ ...form, message: e.target.value })}
+                    onChange={(e) => {
+                      setPrepared("");
+                      setForm({ ...form, message: e.target.value });
+                    }}
                     placeholder="Example: 50 bags ACC Cement, Paras CPVC pipe, steel bars, delivery in Nagina."
                     className="w-full resize-none rounded-xl border border-border bg-background px-4 py-3 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
                   />
@@ -181,7 +208,7 @@ function ContactPage() {
                   type="submit"
                   className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-bold text-primary-foreground shadow-[var(--shadow-elegant)] transition-transform hover:scale-105"
                 >
-                  <Send className="h-4 w-4" /> Send Material List
+                  <Send className="h-4 w-4" /> Prepare WhatsApp Message
                 </button>
                 <a
                   href={telLink}

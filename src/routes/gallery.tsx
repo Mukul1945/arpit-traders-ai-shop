@@ -1,20 +1,19 @@
-﻿import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { motion, AnimatePresence } from "framer-motion";
 import { useState } from "react";
 import { X } from "lucide-react";
 import { SiteLayout } from "@/components/site/SiteLayout";
 import { pageMeta } from "@/lib/seo";
-import heroImg from "@/assets/hero-store.jpg";
-import shop from "@/assets/gallery-shop.jpg";
-import site1 from "@/assets/gallery-site1.jpg";
-import delivery from "@/assets/gallery-delivery.jpg";
-import pipesStack from "@/assets/gallery-pipes-stack.jpg";
-import steelStack from "@/assets/gallery-steel-stack.jpg";
-import cementStack from "@/assets/gallery-cement-stack.jpg";
-import paras from "@/assets/gallery-shop.png";
-import cement from "@/assets/product-cement.jpg";
-import bathroom from "@/assets/product-bathroom.jpg";
-import tank from "@/assets/product-tank.jpg";
+import heroImg from "@/assets/hero-store.webp";
+import site1 from "@/assets/gallery-site1.webp";
+import delivery from "@/assets/gallery-delivery.webp";
+import pipesStack from "@/assets/gallery-pipes-stack.webp";
+import steelStack from "@/assets/gallery-steel-stack.webp";
+import cementStack from "@/assets/gallery-cement-stack.webp";
+import paras from "@/assets/gallery-paras.webp";
+import cement from "@/assets/product-cement.webp";
+import bathroom from "@/assets/product-bathroom.webp";
+import tank from "@/assets/product-tank.webp";
 
 export const Route = createFileRoute("/gallery")({
   head: () =>
@@ -71,8 +70,8 @@ function GalleryPage() {
           {items.map((it, i) => (
             <motion.button
               key={it.src}
-              initial={{ opacity: 0, scale: 0.96 }}
-              whileInView={{ opacity: 1, scale: 1 }}
+              initial={{ scale: 0.98 }}
+              whileInView={{ scale: 1 }}
               viewport={{ once: true }}
               transition={{ delay: i * 0.04 }}
               onClick={() => setActive(i)}
@@ -82,6 +81,7 @@ function GalleryPage() {
                 src={it.src}
                 alt={it.alt}
                 loading="lazy"
+                decoding="async"
                 className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-secondary/70 via-transparent to-transparent opacity-0 transition-opacity group-hover:opacity-100" />

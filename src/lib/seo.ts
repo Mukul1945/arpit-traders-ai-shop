@@ -5,25 +5,33 @@ export const pageMeta = ({
   title,
   description,
   path,
+  image: imagePath = site.ogImage,
+  robots = "index, follow",
+  type = "website",
 }: {
   title: string;
   description: string;
   path: string;
+  image?: string;
+  robots?: string;
+  type?: "website" | "video.other" | "article";
 }) => {
   const url = absoluteUrl(path);
-  const image = absoluteUrl(site.ogImage);
+  const image = absoluteUrl(imagePath);
 
   return {
     meta: [
       { title },
       { name: "description", content: description },
-      { name: "robots", content: "index, follow" },
+      { name: "robots", content: robots },
       { property: "og:title", content: title },
       { property: "og:description", content: description },
-      { property: "og:type", content: "website" },
+      { property: "og:type", content: type },
       { property: "og:site_name", content: site.name },
       { property: "og:url", content: url },
       { property: "og:image", content: image },
+      { property: "og:image:alt", content: title },
+      { property: "og:locale", content: "en_IN" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: title },
       { name: "twitter:description", content: description },
@@ -47,11 +55,6 @@ export const localBusinessSchema = {
   telephone: site.phoneIntl,
   email: site.email,
   priceRange: "$$",
-  aggregateRating: {
-    "@type": "AggregateRating",
-    ratingValue: site.rating.value,
-    reviewCount: site.rating.count,
-  },
   address: {
     "@type": "PostalAddress",
     streetAddress: `${site.address.line1}, ${site.address.line2}`,
@@ -114,3 +117,85 @@ export const faqSchema = (faqs: Array<{ q: string; a: string }>) => ({
     },
   })),
 });
+
+// Safe JSON-LD for content which can later come from a database.
+export function jsonLd(data: unknown) {
+  return JSON.stringify(data).replace(/</g, "\\u003c");
+}
+
+export function breadcrumbSchema(items: { name: string; path: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((item, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: item.name,
+      item: absoluteUrl(item.path),
+    })),
+  };
+}
+
+// Material ranges do not yet have verified SKU, offer, or stock data.
+// Use CollectionPage and ItemList rather than publishing fake Product offers.
+export function collectionSchema(
+  title: string,
+  path: string,
+  items: { name: string; path: string }[],
+) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: title,
+    url: absoluteUrl(path),
+    mainEntity: {
+      "@type": "ItemList",
+      itemListElement: items.map((item, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        name: item.name,
+        url: absoluteUrl(item.path),
+      })),
+    },
+  };
+}
+
+export function materialRangeSchema(product: {
+  title: string;
+  slug: string;
+  description: string;
+  image: string;
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: product.title,
+    url: absoluteUrl(`/products/${product.slug}`),
+    description: product.description,
+    image: absoluteUrl(product.image),
+    about: { "@type": "Thing", name: product.title },
+    publisher: { "@id": `${site.url}/#business` },
+  };
+}
+
+export function videoSchema(video: {
+  slug: string;
+  title: string;
+  description: string;
+  poster: string;
+  src: string;
+  uploadDate: string;
+  duration?: string;
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "VideoObject",
+    name: video.title,
+    description: video.description,
+    thumbnailUrl: absoluteUrl(video.poster),
+    uploadDate: video.uploadDate,
+    contentUrl: absoluteUrl(video.src),
+    url: absoluteUrl(`/shorts/${video.slug}`),
+    ...(video.duration ? { duration: video.duration } : {}),
+  };
+}

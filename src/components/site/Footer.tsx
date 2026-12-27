@@ -1,15 +1,23 @@
-﻿import { Link } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 import { MapPin, Phone, MessageCircle, Clock, ExternalLink, Mail } from "lucide-react";
-import logo from "@/assets/logo.png";
+import logo from "@/assets/logo.webp";
 import { site, telLink, waLink } from "@/lib/site-config";
 
 export function Footer() {
   return (
-    <footer className="mt-24 bg-secondary text-secondary-foreground">
+    <footer className="bg-secondary text-secondary-foreground">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 md:grid-cols-4 lg:px-8">
         <div className="md:col-span-2">
           <div className="flex items-center gap-3">
-            <img src={logo} alt="Arpit Traders" className="h-14 w-14 rounded-full bg-white p-1" />
+            <img
+              src={logo}
+              alt="Arpit Traders"
+              width={56}
+              height={56}
+              loading="lazy"
+              decoding="async"
+              className="h-14 w-14 rounded-full bg-white p-1 object-contain"
+            />
             <div>
               <div className="text-xl font-extrabold">
                 <span className="text-primary">ARPIT</span> TRADERS
@@ -34,8 +42,11 @@ export function Footer() {
             {[
               { to: "/", label: "Home" },
               { to: "/products", label: "Products" },
+              { to: "/shorts", label: "Shorts" },
               { to: "/gallery", label: "Gallery" },
+              { to: "/blogs", label: "Guides" },
               { to: "/contact", label: "Contact" },
+              { to: "/quotation", label: "Request quotation" },
             ].map((l) => (
               <li key={l.to}>
                 <Link
