@@ -33,9 +33,37 @@ The initial seed is idempotent: existing rows are not overwritten, and videos ar
 3. Copy the Auth user UUID into the server-only `ADMIN_USER_ID` variable.
 4. Set the project URL and publishable key. FastAPI verifies bearer sessions with Supabase Auth online and compares the verified user UUID with the single configured admin UUID. User-controlled metadata is never a grant of admin rights.
 5. For a local login test use the disposable SQLite database above. For cloud data use the dedicated PostgreSQL runtime connection privately in `DATABASE_URL`, with TLS. For a new database only, use a temporary migration-owner credential for `alembic upgrade head` and `python -m app.seed` after review. The existing project has already been initialized; do not recreate it.
-6. Before production, configure a dedicated least-privilege database runtime role with only necessary schema/table access and explicit RLS policies for that role; use its credential in the deployed service. Do not grant the Supabase anon/authenticated client roles access to the private `shop` schema or expose it via the data API. The migration SQL enables RLS with no public policies. Do not use the project owner role in a production web service.
+6. The dedicated least-privilege runtime role and policies are recorded in `sql/runtime_permissions.sql` and are already applied to the Arpit Traders project with login disabled. Enable and verify the role locally using the steps below before deployment. Use only its credential in the deployed service. Do not grant the Supabase anon/authenticated client roles access to the private `shop` schema or expose it via the data API. The migration SQL enables RLS with no public policies. Do not use the project owner role in a production web service.
 
 No real credentials should be committed, pasted into chat, or placed in browser source. Admin is disabled until all auth settings are present. Do not use real customer data in local dev.
+
+## Connect the existing local backend to Supabase PostgreSQL
+
+The existing Supabase project already has schema, seed data, and the restricted
+`arpit_shop_runtime` role. Do not rerun the initial migration or seed. The owner
+dashboard can edit the remote database after the connection; this is independent
+of the already deployed public storefront (still static).
+
+1. Stop the local FastAPI server. In the Supabase dashboard, click **Connect**
+   and select **Session pooler**, port 5432. Copy its actual hostname (no password).
+2. From the backend folder with the existing Python virtual environment activated,
+   run `python -m app.configure_cloud_db`. Enter the hostname, optional TLS CA
+   certificate path (default is the installed public CA bundle), and the database
+   owner password at the hidden prompt. This is not the admin login password.
+3. The helper creates a random runtime password locally, enables the pre-created
+   role with a SCRAM verifier, and verifies a TLS-encrypted, hostname-verified
+   runtime connection and catalog row counts. Only after successful verification
+   does it update `DATABASE_URL` in the ignored local `.env` file. The owner
+   password is not stored. No customer data or videos are uploaded.
+4. Restart FastAPI and open `/api/v1/products` and your owner dashboard. Test
+   using draft records only; changes now affect the cloud database, not SQLite.
+   The prior SQLite file is retained. To return to local testing, set
+   `DATABASE_URL=sqlite:///./local.db` privately and restart.
+
+If TLS verification fails, obtain the trusted certificate from Supabase Database
+Settings and retry with its local path. Never disable TLS verification. If login
+was already enabled or a setup attempt couldn't roll it back, stop and request
+review rather than automatically rotating a working runtime credential.
 
 ## Owner dashboard — local development
 
