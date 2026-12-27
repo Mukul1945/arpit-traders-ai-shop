@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { MapPin, Phone, MessageCircle, Clock, ExternalLink, Mail } from "lucide-react";
-import logo from "@/assets/logo.png";
+import logo from "@/assets/logo.webp";
 import { site, telLink, waLink } from "@/lib/site-config";
 
 export function Footer() {
@@ -44,6 +44,7 @@ export function Footer() {
               { to: "/products", label: "Products" },
               { to: "/shorts", label: "Shorts" },
               { to: "/gallery", label: "Gallery" },
+              { to: "/blogs", label: "Guides" },
               { to: "/contact", label: "Contact" },
             ].map((l) => (
               <li key={l.to}>

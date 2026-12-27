@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { SiteLayout } from "@/components/site/SiteLayout";
-import { faqSchema, pageMeta } from "@/lib/seo";
+import { faqSchema, pageMeta, jsonLd } from "@/lib/seo";
 import { HeroSection, TrustIndicators } from "@/components/home/HeroSection";
 import { ProductCategories, FeaturedProducts } from "@/components/home/ProductSections";
 import {
@@ -10,6 +10,7 @@ import {
   BrandsSection,
 } from "@/components/home/InformationSections";
 import { Testimonials, FAQSection, CTASection } from "@/components/home/CustomerSections";
+import { GuidePreview } from "@/components/home/GuidePreview";
 import { ShortsPreview } from "@/components/home/ShortsPreview";
 import { faqs } from "@/components/home/home-content";
 
@@ -24,7 +25,7 @@ export const Route = createFileRoute("/")({
     scripts: [
       {
         type: "application/ld+json",
-        children: JSON.stringify(faqSchema(faqs)),
+        children: jsonLd(faqSchema(faqs)),
       },
     ],
   }),
@@ -44,6 +45,7 @@ function HomePage() {
       <AboutSection />
       <WhyChooseUs />
       <Testimonials />
+      <GuidePreview />
       <FAQSection />
       <CTASection />
     </SiteLayout>

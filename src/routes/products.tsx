@@ -2,19 +2,41 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Search, X, PackageSearch, ArrowRight } from "lucide-react";
 import { SiteLayout } from "@/components/site/SiteLayout";
-import { pageMeta } from "@/lib/seo";
+import { pageMeta, breadcrumbSchema, collectionSchema, jsonLd } from "@/lib/seo";
 import { waLink } from "@/lib/site-config";
-import { categories, filterCatalog } from "@/features/products/catalog";
+import { categories, filterCatalog, catalog } from "@/features/products/catalog";
 import { ProductCard } from "@/features/products/ProductCard";
 
 export const Route = createFileRoute("/products")({
-  head: () =>
-    pageMeta({
+  head: () => ({
+    ...pageMeta({
       title: "Building Materials in Bijnor - Cement, Pipes, Steel | Arpit Traders",
       description:
         "Browse ACC Cement, Paras Pipes, TMT steel, Himgiri water tanks, bathroom fittings, sanitary ware and plumbing materials at Arpit Traders in Bundki, Bijnor.",
       path: "/products",
     }),
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: jsonLd(
+          breadcrumbSchema([
+            { name: "Home", path: "/" },
+            { name: "Products", path: "/products" },
+          ]),
+        ),
+      },
+      {
+        type: "application/ld+json",
+        children: jsonLd(
+          collectionSchema(
+            "Building materials",
+            "/products",
+            catalog.map((product) => ({ name: product.title, path: `/products/${product.slug}` })),
+          ),
+        ),
+      },
+    ],
+  }),
   component: ProductsPage,
 });
 

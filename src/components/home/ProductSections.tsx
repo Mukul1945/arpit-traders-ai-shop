@@ -49,6 +49,8 @@ export function ProductCategories() {
                 <div className="aspect-[4/3] overflow-hidden bg-muted">
                   <img
                     src={product.image}
+                    width={1024}
+                    height={1024}
                     alt={product.title}
                     loading="lazy"
                     decoding="async"
@@ -116,6 +118,8 @@ export function FeaturedProducts() {
               <div className="aspect-[16/10] overflow-hidden bg-muted">
                 <img
                   src={product.image}
+                  width={1024}
+                  height={1024}
                   alt={product.title}
                   loading="lazy"
                   decoding="async"

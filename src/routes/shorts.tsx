@@ -7,22 +7,14 @@ import { ShortCard } from "@/features/shorts/ShortCard";
 import { LocalVideoPreview } from "@/features/shorts/LocalVideoPreview";
 
 export const Route = createFileRoute("/shorts")({
-  head: () => {
-    const meta = pageMeta({
+  head: () =>
+    pageMeta({
       title: "Shorts & Product Videos | Arpit Traders",
       description:
         "Product showcases and construction material videos from Arpit Traders in Bundki and Nagina.",
       path: "/shorts",
-    });
-    return getPublishedShorts().length
-      ? meta
-      : {
-          ...meta,
-          meta: meta.meta.map((item) =>
-            item.name === "robots" ? { name: "robots", content: "noindex, follow" } : item,
-          ),
-        };
-  },
+      robots: getPublishedShorts().length ? "index, follow" : "noindex, follow",
+    }),
   component: ShortsPage,
 });
 function ShortsPage() {

@@ -2,7 +2,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowLeft, MessageCircle, Share2, Copy } from "lucide-react";
 import { useState } from "react";
 import { SiteLayout } from "@/components/site/SiteLayout";
-import { pageMeta } from "@/lib/seo";
+import { pageMeta, videoSchema, jsonLd } from "@/lib/seo";
 import { waLink } from "@/lib/site-config";
 import { getPublishedShort, getPublishedShorts } from "@/features/shorts/data";
 import { VideoPlayer } from "@/features/shorts/VideoPlayer";
@@ -17,15 +17,20 @@ export const Route = createFileRoute("/shorts_/$slug")({
   },
   head: ({ loaderData }) =>
     loaderData
-      ? pageMeta({
-          title: `${loaderData.title} | Arpit Traders Shorts`,
-          description: loaderData.description,
-          path: `/shorts/${loaderData.slug}`,
-        })
+      ? {
+          ...pageMeta({
+            title: `${loaderData.title} | Arpit Traders Shorts`,
+            description: loaderData.description,
+            path: `/shorts/${loaderData.slug}`,
+            image: loaderData.poster,
+            type: "video.other",
+          }),
+          scripts: [{ type: "application/ld+json", children: jsonLd(videoSchema(loaderData)) }],
+        }
       : {
           meta: [
             { title: "Video not found | Arpit Traders" },
-            { name: "robots", content: "noindex" },
+            { name: "robots", content: "noindex, follow" },
           ],
         },
   component: WatchPage,

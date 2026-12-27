@@ -14,7 +14,7 @@ import {
 import { SectionHeading } from "@/components/site/SectionHeading";
 import { site } from "@/lib/site-config";
 import { brands } from "@/lib/products";
-import shopImg from "@/assets/gallery-shop.jpg";
+import shopImg from "@/assets/gallery-shop.webp";
 
 /* ---------------- About ---------------- */
 export function AboutSection() {
@@ -81,6 +81,9 @@ export function AboutSection() {
             <img
               src={shopImg}
               loading="lazy"
+              decoding="async"
+              width={1120}
+              height={840}
               alt="Inside Arpit Traders hardware shop"
               className="h-full w-full object-cover"
             />
@@ -129,9 +132,12 @@ export function LocalSupplySection() {
             <span className="text-primary">Bundki and Nagina</span>
           </h2>
           <p className="mt-5 text-base text-muted-foreground md:text-lg">
-            Customers searching for a hardware shop near Bundki, an ACC Cement dealer near Nagina,
-            or a Paras Pipes supplier on Nagina-Najibabad Road can visit Arpit Traders for original
-            stock, clear guidance and quick delivery support.
+            Visit Arpit Traders on Nagina–Najibabad Road for cement, pipes, steel and other building
+            materials. Ask our team about product variants, current rates and local delivery.
+          </p>
+          <p lang="hi" className="mt-4 text-sm leading-7 text-muted-foreground">
+            बुंदकी और नगीना में सीमेंट, सरिया, पाइप, पानी की टंकी और प्लंबिंग का सामान चाहिए? कीमत,
+            उपलब्धता और डिलीवरी की जानकारी के लिए अर्पित ट्रेडर्स से संपर्क करें।
           </p>
         </div>
 

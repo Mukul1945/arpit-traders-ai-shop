@@ -1,6 +1,6 @@
-import hero from "@/assets/hero-store.jpg";
-import cement from "@/assets/product-cement.jpg";
-import siteImage from "@/assets/gallery-site1.jpg";
+import hero from "@/assets/hero-store.webp";
+import cement from "@/assets/product-cement.webp";
+import siteImage from "@/assets/gallery-site1.webp";
 
 interface ShortBase {
   slug: string;
@@ -16,6 +16,7 @@ export interface PublishedShort extends ShortBase {
   status: "published";
   src: string;
   uploadDate: string;
+  duration?: string;
   captionsUrl?: string;
   captionsLanguage?: string;
 }

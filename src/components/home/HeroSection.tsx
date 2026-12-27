@@ -9,7 +9,8 @@ import {
   MapPin,
   Truck,
 } from "lucide-react";
-import heroImg from "@/assets/hero-store.jpg";
+import heroImg from "@/assets/hero-store.webp";
+import heroMobile from "@/assets/hero-store-mobile.webp";
 import { site, telLink, waLink } from "@/lib/site-config";
 
 export function HeroSection() {
@@ -64,9 +65,11 @@ export function HeroSection() {
         <div className="relative min-h-[260px] overflow-hidden sm:min-h-[340px] lg:min-h-full">
           <motion.img
             src={heroImg}
+            srcSet={`${heroMobile} 768w, ${heroImg} 1440w`}
+            sizes="(min-width: 1440px) 700px, (min-width: 1024px) 50vw, 100vw"
             alt="Showcase of cement, pipes, steel and water tanks available at Arpit Traders"
-            width={1920}
-            height={1280}
+            width={1440}
+            height={960}
             fetchPriority="high"
             decoding="async"
             initial={reduceMotion ? false : { scale: 1.045 }}

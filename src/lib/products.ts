@@ -1,10 +1,10 @@
-﻿import cementImg from "@/assets/product-cement.jpg";
-import steelImg from "@/assets/product-steel.jpg";
-import pipesImg from "@/assets/product-pipes.jpg";
-import tankImg from "@/assets/product-tank.jpg";
-import bathroomImg from "@/assets/product-bathroom.jpg";
-import sanitaryImg from "@/assets/product-sanitary.jpg";
-import plumbingImg from "@/assets/product-plumbing.jpg";
+import cementImg from "@/assets/product-cement.webp";
+import steelImg from "@/assets/product-steel.webp";
+import pipesImg from "@/assets/product-pipes.webp";
+import tankImg from "@/assets/product-tank.webp";
+import bathroomImg from "@/assets/product-bathroom.webp";
+import sanitaryImg from "@/assets/product-sanitary.webp";
+import plumbingImg from "@/assets/product-plumbing.webp";
 
 export interface Product {
   slug: string;

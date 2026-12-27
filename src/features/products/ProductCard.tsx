@@ -16,6 +16,8 @@ export function ProductCard({ product }: { product: CatalogProduct }) {
       >
         <img
           src={product.image}
+          width={1024}
+          height={1024}
           alt={product.title}
           loading="lazy"
           decoding="async"

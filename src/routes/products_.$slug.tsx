@@ -1,7 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowLeft, CheckCircle2, Layers, MessageCircle, Phone, Settings2 } from "lucide-react";
 import { SiteLayout } from "@/components/site/SiteLayout";
-import { pageMeta } from "@/lib/seo";
+import { pageMeta, materialRangeSchema, breadcrumbSchema, jsonLd } from "@/lib/seo";
 import { waLink, telLink } from "@/lib/site-config";
 import { catalog, getProduct } from "@/features/products/catalog";
 import { ProductCard } from "@/features/products/ProductCard";
@@ -16,15 +16,31 @@ export const Route = createFileRoute("/products_/$slug")({
   },
   head: ({ loaderData }) =>
     loaderData
-      ? pageMeta({
-          title: `${loaderData.title} in Bundki & Nagina | Arpit Traders`,
-          description: loaderData.localIntro,
-          path: `/products/${loaderData.slug}`,
-        })
+      ? {
+          ...pageMeta({
+            title: `${loaderData.title} in Bundki & Nagina | Arpit Traders`,
+            description: loaderData.localIntro,
+            path: `/products/${loaderData.slug}`,
+            image: loaderData.image,
+          }),
+          scripts: [
+            {
+              type: "application/ld+json",
+              children: jsonLd(
+                breadcrumbSchema([
+                  { name: "Home", path: "/" },
+                  { name: "Products", path: "/products" },
+                  { name: loaderData.title, path: `/products/${loaderData.slug}` },
+                ]),
+              ),
+            },
+            { type: "application/ld+json", children: jsonLd(materialRangeSchema(loaderData)) },
+          ],
+        }
       : {
           meta: [
             { title: "Product not found | Arpit Traders" },
-            { name: "robots", content: "noindex" },
+            { name: "robots", content: "noindex, follow" },
           ],
         },
   component: ProductPage,
@@ -62,6 +78,8 @@ function ProductPage() {
           <div className="overflow-hidden rounded-2xl border border-border bg-muted">
             <img
               src={product.image}
+              width={1024}
+              height={1024}
               alt={product.title}
               fetchPriority="high"
               decoding="async"
