@@ -32,7 +32,13 @@ export function Header() {
     >
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 md:h-20 lg:px-8">
         <Link to="/" className="flex items-center gap-3" onClick={() => setOpen(false)}>
-          <img src={logo} alt="Arpit Traders logo" className="h-11 w-11 md:h-14 md:w-14" />
+          <img
+            src={logo}
+            alt="Arpit Traders logo"
+            width={56}
+            height={56}
+            className="h-11 w-11 object-contain md:h-14 md:w-14"
+          />
           <div className="leading-tight">
             <div className="text-lg font-extrabold text-secondary md:text-xl">
               <span className="text-primary">ARPIT</span> TRADERS
@@ -65,7 +71,9 @@ export function Header() {
         </nav>
 
         <button
-          aria-label="Toggle menu"
+          aria-label={open ? "Close navigation menu" : "Open navigation menu"}
+          aria-expanded={open}
+          aria-controls="mobile-site-nav"
           className="md:hidden inline-flex h-10 w-10 items-center justify-center rounded-md text-secondary"
           onClick={() => setOpen((o) => !o)}
         >
@@ -74,7 +82,7 @@ export function Header() {
       </div>
 
       {open && (
-        <div className="border-t border-border bg-background md:hidden">
+        <div id="mobile-site-nav" className="border-t border-border bg-background md:hidden">
           <nav className="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-3">
             {nav.map((n) => (
               <Link

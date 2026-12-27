@@ -11,8 +11,8 @@ interface Props {
 export function SectionHeading({ eyebrow, title, description, center = true }: Props) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 16 }}
-      whileInView={{ opacity: 1, y: 0 }}
+      initial={{ y: 12 }}
+      whileInView={{ y: 0 }}
       viewport={{ once: true, margin: "-80px" }}
       transition={{ duration: 0.5 }}
       className={center ? "mx-auto max-w-2xl text-center" : "max-w-2xl"}
