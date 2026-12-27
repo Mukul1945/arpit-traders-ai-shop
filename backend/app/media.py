@@ -1,0 +1,208 @@
+"""Owner-only signed Cloudinary uploads and provider-verified catalog association."""
+import base64
+import hashlib
+import hmac
+import json
+import re
+import time
+from typing import Literal
+from urllib.parse import quote, urlsplit
+from uuid import UUID, uuid4
+
+import httpx
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
+from sqlalchemy.orm import Session
+
+from .config import Settings, get_settings
+from .database import get_db
+from .models import MediaAsset, Product, ProductMedia, Video
+from .security import require_admin
+
+router = APIRouter(tags=["admin media"], dependencies=[Depends(require_admin)])
+Kind = Literal["product", "video"]
+LIMITS = {"product": 8 * 1024 * 1024, "video": 50 * 1024 * 1024}
+FORMATS = {"product": ("jpg", "jpeg", "png", "webp"), "video": ("mp4",)}
+MIME = {"product": {"image/jpeg", "image/png", "image/webp"}, "video": {"video/mp4"}}
+
+
+class StartUpload(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    kind: Kind
+    target_id: UUID
+    size: int = Field(gt=0, le=50 * 1024 * 1024)
+    mime_type: str = Field(max_length=80)
+
+
+class FinishUpload(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    ticket: str = Field(min_length=1, max_length=2048)
+
+
+class MediaOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: UUID
+    secure_url: str
+    resource_type: Literal["image", "video"]
+
+
+def cloud_config(settings: Settings):
+    cloud = settings.cloudinary_cloud_name
+    key = settings.cloudinary_api_key.get_secret_value()
+    secret = settings.cloudinary_api_secret.get_secret_value()
+    if not re.fullmatch(r"[a-zA-Z0-9_-]+", cloud) or not key or not secret:
+        raise HTTPException(503, "Cloudinary is not configured")
+    return cloud, key, secret
+
+
+def sign_fields(fields: dict[str, str], secret: str):
+    canonical = "&".join(f"{key}={fields[key]}" for key in sorted(fields))
+    return hashlib.sha256((canonical + secret).encode()).hexdigest()
+
+
+def make_ticket(data: dict, secret: str):
+    body = base64.urlsafe_b64encode(json.dumps(data, separators=(",", ":")).encode()).decode().rstrip("=")
+    mac = hmac.new(secret.encode(), ("arpit-media-v1:" + body).encode(), hashlib.sha256).hexdigest()
+    return body + "." + mac
+
+
+def read_ticket(ticket: str, secret: str):
+    try:
+        body, mac = ticket.split(".", 1)
+        expected = hmac.new(secret.encode(), ("arpit-media-v1:" + body).encode(), hashlib.sha256).hexdigest()
+        if not hmac.compare_digest(mac, expected):
+            raise ValueError()
+        data = json.loads(base64.urlsafe_b64decode(body + "=" * (-len(body) % 4)))
+        if data["exp"] < time.time() or data["kind"] not in LIMITS:
+            raise ValueError()
+        data["target_id"] = UUID(data["target_id"])
+        return data
+    except (ValueError, TypeError, KeyError, UnicodeError):
+        raise HTTPException(400, "Upload ticket is invalid or expired") from None
+
+
+def target(db: Session, kind: Kind, target_id: UUID):
+    row = db.get(Product if kind == "product" else Video, target_id)
+    if row is None:
+        raise HTTPException(404, "Catalog record not found")
+    return row
+
+
+def existing_media(db: Session, kind: Kind, target_id: UUID):
+    row = target(db, kind, target_id)
+    if kind == "product":
+        return db.scalars(select(MediaAsset).join(ProductMedia, MediaAsset.id == ProductMedia.media_id)
+                          .where(ProductMedia.product_id == target_id).order_by(MediaAsset.created_at)).all()
+    return [asset for ident in (row.media_id, row.poster_id) if ident and (asset := db.get(MediaAsset, ident))]
+
+
+def verify_provider(data: dict, settings: Settings):
+    cloud, key, secret = cloud_config(settings)
+    resource = "image" if data["kind"] == "product" else "video"
+    public_id = data["public_id"]
+    url = f"https://api.cloudinary.com/v1_1/{cloud}/resources/{resource}/upload/{quote(public_id, safe='')}"
+    try:
+        # Use a separate client method so Supabase auth mocks do not affect provider verification.
+        with httpx.Client(timeout=20, follow_redirects=False) as client:
+            response = client.get(url, auth=(key, secret))
+        if response.status_code == 404:
+            raise HTTPException(409, "Upload not found yet")
+        if response.status_code != 200:
+            raise HTTPException(502, "Cloudinary verification failed")
+        asset = response.json()
+        fmt = asset["format"].lower()
+        size = asset["bytes"]
+        secure = urlsplit(asset["secure_url"])
+        version = int(asset["version"])
+        if (asset["public_id"] != public_id or asset["resource_type"] != resource
+                or asset["type"] != "upload" or fmt not in FORMATS[data["kind"]]
+                or not isinstance(size, int) or not 0 < size <= LIMITS[data["kind"]]
+                or size != data["size"] or version <= 0
+                or not isinstance(asset.get("width"), int) or asset["width"] <= 0
+                or not isinstance(asset.get("height"), int) or asset["height"] <= 0
+                or secure.scheme != "https" or secure.netloc != "res.cloudinary.com"
+                or secure.path != f"/{cloud}/{resource}/upload/v{version}/{public_id}.{fmt}"
+                or secure.query or secure.fragment):
+            raise HTTPException(422, "Uploaded asset does not match allowed media")
+        if resource == "video" and not 0 < float(asset["duration"]) <= 180:
+            raise HTTPException(422, "Video must be no longer than three minutes")
+        # Construct URLs only from validated provider values.
+        poster = (f"https://res.cloudinary.com/{cloud}/video/upload/so_0/v{version}/{public_id}.jpg"
+                  if resource == "video" else None)
+        return asset["secure_url"], poster
+    except HTTPException:
+        raise
+    except (httpx.HTTPError, ValueError, KeyError, TypeError, AttributeError, OverflowError):
+        raise HTTPException(502, "Could not verify the uploaded asset") from None
+
+
+@router.get("/media/{kind}/{target_id}", response_model=list[MediaOut])
+def list_media(kind: Kind, target_id: UUID, db: Session = Depends(get_db)):
+    return existing_media(db, kind, target_id)
+
+
+@router.post("/media/sign")
+def sign_upload(payload: StartUpload, db: Session = Depends(get_db), settings: Settings = Depends(get_settings)):
+    cloud, key, secret = cloud_config(settings)
+    row = target(db, payload.kind, payload.target_id)
+    if row.status == "archived" or (payload.kind == "video" and (row.status != "draft" or row.media_id)):
+        raise HTTPException(409, "Record cannot accept another upload")
+    if payload.size > LIMITS[payload.kind] or payload.mime_type not in MIME[payload.kind]:
+        raise HTTPException(422, "File type or size not allowed")
+    if payload.kind == "product" and len(existing_media(db, payload.kind, payload.target_id)) >= 8:
+        raise HTTPException(409, "Maximum eight images per product")
+    resource = "image" if payload.kind == "product" else "video"
+    now = int(time.time())
+    public_id = f"arpit-traders/{payload.kind}/{payload.target_id.hex}/{uuid4().hex}"
+    fields = {"timestamp": str(now), "public_id": public_id, "overwrite": "false",
+              "type": "upload", "allowed_formats": ",".join(FORMATS[payload.kind])}
+    ticket = make_ticket({"kind": payload.kind, "target_id": str(payload.target_id),
+                          "public_id": public_id, "size": payload.size, "exp": now + 1800}, secret)
+    return {"upload_url": f"https://api.cloudinary.com/v1_1/{cloud}/{resource}/upload",
+            "fields": {**fields, "signature": sign_fields(fields, secret), "api_key": key},
+            "ticket": ticket}
+
+
+@router.post("/media/complete", response_model=list[MediaOut])
+def complete_upload(payload: FinishUpload, db: Session = Depends(get_db), settings: Settings = Depends(get_settings)):
+    _, _, secret = cloud_config(settings)
+    data = read_ticket(payload.ticket, secret)
+    kind, target_id, pid = data["kind"], data["target_id"], data["public_id"]
+    # Lock the target row to serialize limit and attachment checks in PostgreSQL.
+    model = Product if kind == "product" else Video
+    row = db.scalar(select(model).where(model.id == target_id).with_for_update())
+    if row is None:
+        raise HTTPException(404, "Catalog record not found")
+    already = db.scalar(select(MediaAsset).where(MediaAsset.provider_id == pid))
+    if already:
+        linked = existing_media(db, kind, target_id)
+        if any(a.id == already.id for a in linked):
+            return linked
+        raise HTTPException(409, "Upload already attached elsewhere")
+    if row.status == "archived" or (kind == "video" and (row.status != "draft" or row.media_id)):
+        raise HTTPException(409, "Record cannot accept another upload")
+    if kind == "product" and len(existing_media(db, kind, target_id)) >= 8:
+        raise HTTPException(409, "Maximum eight images per product")
+    secure, poster = verify_provider(data, settings)
+    resource = "image" if kind == "product" else "video"
+    asset = MediaAsset(provider_id=pid, secure_url=secure, resource_type=resource)
+    db.add(asset)
+    try:
+        db.flush()
+        if kind == "product":
+            db.add(ProductMedia(product_id=target_id, media_id=asset.id))
+        else:
+            thumbnail = MediaAsset(provider_id=pid + "#poster", secure_url=poster, resource_type="image")
+            db.add(thumbnail)
+            db.flush()
+            row.media_id, row.poster_id = asset.id, thumbnail.id
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(409, "Media association conflicts; refresh and retry") from None
+    except SQLAlchemyError:
+        db.rollback()
+        raise HTTPException(503, "Media database permissions or connection unavailable") from None
+    return existing_media(db, kind, target_id)

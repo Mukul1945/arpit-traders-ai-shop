@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from .config import get_settings
 from .routes import public, admin
+from .media import router as media_router
 
 
 def create_app() -> FastAPI:
@@ -28,6 +29,7 @@ def create_app() -> FastAPI:
         return {"status": "ok", "service": "arpit-traders-api"}
     app.include_router(public, prefix="/api/v1")
     app.include_router(admin, prefix="/api/v1/admin")
+    app.include_router(media_router, prefix="/api/v1/admin")
     return app
 
 

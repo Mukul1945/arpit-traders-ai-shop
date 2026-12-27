@@ -1,6 +1,6 @@
 # Arpit Traders API — Phase 8 foundation
 
-Separate FastAPI service and development-only owner dashboard at /admin. The production frontend remains unchanged. The Supabase schema and initial catalog are provisioned separately; runtime credentials and live authentication still need configuration. No Cloudinary data has been uploaded and there is no production API deployment.
+Separate FastAPI service and development-only owner dashboard at /admin. The production frontend remains unchanged. The Supabase schema and initial catalog are provisioned separately; runtime credentials and live authentication have been verified locally by the owner. Signed Cloudinary uploads are implemented but have not been tested with a real asset. There is no production API deployment.
 
 ## Python 3.12 local development (PowerShell)
 
@@ -80,7 +80,7 @@ review rather than automatically rotating a working runtime credential.
 
    Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in `.env.local` and restart Vite. The development API base is `http://localhost:8000`. Match the frontend port to an allowed CORS origin.
 5. Open `http://localhost:8080/admin` (or the URL Vite prints plus `/admin`). Sign in with your own account. FastAPI checks the authenticated UUID on every admin request; other authenticated users cannot access administrative data.
-6. Test catalog operations using disposable local records. Sign out when finished. Sessions are memory-only and a refresh requires login again. Media uploads, video publication and public cloud catalog integration are not enabled yet.
+6. Test catalog operations using disposable local records. Sign out when finished. Sessions are memory-only and a refresh requires login again. Media uploads are available when configured; video publication and public cloud catalog integration are not enabled yet.
 
 A production preview requires an HTTPS API URL. Never put the database URL, owner ID, Cloudinary secret, or Supabase service-role key in frontend variables. Local HTTP API access is development-only.
 
@@ -98,8 +98,43 @@ A production preview requires an HTTPS API URL. Never put the database URL, owne
 The public storefront is still static; it will be connected once cloud data/media is available.
 Enquiry tables exist but public enquiry submission is intentionally not enabled until
 spam prevention, privacy/retention choices and a secure admin list are implemented.
-Video publication is intentionally disabled until signed media upload, validation and owner approval.
-No Cloudinary secret is used yet.
+Video publication is intentionally disabled until owner approval of the public catalog integration.
+
+## Cloudinary media uploads (owner only)
+
+1. Set `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET`
+   in the ignored backend `.env`. Restart FastAPI. Never add them to frontend
+   environment variables, paste secrets in chat, or check them into Git.
+2. The permissions in `sql/media_permissions.sql` are already applied to the
+   Arpit Traders Supabase project. For a fresh project only, apply them once after
+   the restricted runtime permissions. No password changes are required.
+3. Open `/admin` and sign in. In Products, click **Images** on a non-archived
+   product. Select JPG/PNG/WebP up to 8 MB (maximum eight images per product).
+   In Shorts & Reels, create or choose a video draft, click **Upload video**,
+   and select an MP4 up to 50 MB and 180 seconds.
+4. Clicking Upload to Cloudinary sends your file to the cloud. These are public
+   delivery assets: anyone who obtains the delivery URL may view them, even
+   if the catalog record is a draft. Use only approved promotional material.
+   Public website integration and video publication are still disabled.
+5. The owner endpoint signs fixed fields only, with a random scoped public ID and
+   no overwrite. The browser posts directly to Cloudinary (no large file proxy).
+   The server authenticates every request and verifies actual asset ID, type,
+   format, byte count, dimensions, duration, and HTTPS URL using the Cloudinary
+   Admin API before writing the DB link. A video thumbnail is derived from its
+   first frame via a Cloudinary delivery transformation. The video stays a draft.
+6. If upload completes but saving fails, keep the media panel open and use
+   **Retry saving uploaded media** before the 30-minute association ticket
+   expires. Do not repeatedly upload the same file. If you close the panel or
+   an upload is rejected after reaching Cloudinary, an unlinked asset may remain;
+   inspect the Cloudinary media library and remove it manually if appropriate.
+   No automatic deletion, overwrite, or asset replacement is implemented.
+
+The provider's upload signature itself is valid for up to an hour. The association
+ticket is shorter-lived and HMAC authenticated. Browser-level file-size and file
+type checks are repeated at server verification; direct upload can consume
+storage before verification. Use an owner-only account and monitor limits.
+Tests simulate Cloudinary responses; a real sample upload is required before
+production. Use Cloudinary optimized delivery when integrating the public catalog.
 
 ## Testing
 
@@ -116,5 +151,5 @@ without connecting using `alembic upgrade head --sql`. Do not run downgrade agai
 
 Before deploying: test migrations against actual Supabase PostgreSQL, configure and test the runtime role,
 verify live Supabase Auth (including MFA), enforce HTTPS, choose production hosting, set exact CORS origins,
-add upload verification, protect enquiry submissions, and perform frontend integration tests.
+verify real media uploads, enforce MFA, protect enquiry submissions, and perform public frontend integration tests.
 No production deployment is included in the foundation.

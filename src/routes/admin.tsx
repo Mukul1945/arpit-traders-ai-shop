@@ -26,6 +26,7 @@ import {
   type Video,
 } from "@/features/admin/api";
 import logo from "@/assets/logo.webp";
+import { MediaPanel, type MediaTarget } from "@/features/admin/MediaPanel";
 
 export const Route = createFileRoute("/admin")({
   head: () =>
@@ -68,6 +69,7 @@ function AdminPage() {
   const [categoryDraft, setCategoryDraft] = useState({ name: "", slug: "" });
   const [notice, setNotice] = useState("");
   const [archiveTarget, setArchiveTarget] = useState<Product | null>(null);
+  const [mediaTarget, setMediaTarget] = useState<MediaTarget | null>(null);
 
   async function load(access: string) {
     const [products, categories, videos] = await Promise.all([
@@ -82,6 +84,7 @@ function AdminPage() {
     setData({ products: [], categories: [], videos: [] });
     setEditing(null);
     setArchiveTarget(null);
+    setMediaTarget(null);
     setDraft({ title: "", slug: "", description: "" });
     setCategoryDraft({ name: "", slug: "" });
     setNotice("");
@@ -273,7 +276,9 @@ function AdminPage() {
             ).map(({ id, label, value, icon: Icon }) => (
               <button
                 key={id}
+                disabled={busy}
                 onClick={() => {
+                  setMediaTarget(null);
                   setTab(id);
                   setEditing(null);
                   setArchiveTarget(null);
@@ -290,7 +295,7 @@ function AdminPage() {
             ))}
           </div>
           <p className="mt-4 rounded-lg border border-border bg-card p-3 text-sm text-muted-foreground">
-            Cloud records are editable here. The existing public catalog is still static until
+            Catalog records are editable here. The existing public catalog is still static until
             frontend integration is approved.
           </p>
           {error && (
@@ -307,6 +312,18 @@ function AdminPage() {
             </p>
           )}
           <section className="mt-6 rounded-2xl border border-border bg-card p-4 sm:p-6">
+            {mediaTarget && (
+              <MediaPanel
+                key={mediaTarget.id}
+                target={mediaTarget}
+                token={token}
+                busy={busy}
+                setBusy={setBusy}
+                onClose={() => setMediaTarget(null)}
+                onSaved={() => load(token)}
+              />
+            )}
+
             {tab === "products" && (
               <>
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -454,6 +471,21 @@ function AdminPage() {
                       {product.status !== "archived" && (
                         <button
                           disabled={busy}
+                          onClick={() =>
+                            setMediaTarget({
+                              kind: "product",
+                              id: product.id,
+                              title: product.title,
+                            })
+                          }
+                          className="inline-flex items-center gap-1 rounded-lg border border-border px-2.5 py-2 text-xs font-semibold"
+                        >
+                          <CloudUpload className="h-4 w-4" /> Images
+                        </button>
+                      )}
+                      {product.status !== "archived" && (
+                        <button
+                          disabled={busy}
                           onClick={() => setArchiveTarget(product)}
                           aria-label={`Archive ${product.title}`}
                           className="rounded-lg border border-border p-2.5"
@@ -506,8 +538,9 @@ function AdminPage() {
                 <div className="mt-4 flex gap-3 rounded-lg border border-dashed border-border p-4 text-sm text-muted-foreground">
                   <CloudUpload className="h-6 w-6 shrink-0" />
                   <p>
-                    Media uploads and publication are disabled until the signed Cloudinary upload
-                    integration is ready. You may prepare draft video metadata.
+                    Create a video draft, then upload its MP4. A thumbnail is generated from the
+                    video. Publication remains disabled until the public catalog integration is
+                    approved.
                   </p>
                 </div>
                 <form
@@ -568,6 +601,18 @@ function AdminPage() {
                     <div key={v.id} className="flex items-center justify-between gap-3 py-4">
                       <p className="font-semibold">{v.title}</p>
                       <span className="text-xs text-muted-foreground">{v.status}</span>
+                      {v.status === "draft" && (
+                        <button
+                          disabled={busy}
+                          onClick={() =>
+                            setMediaTarget({ kind: "video", id: v.id, title: v.title })
+                          }
+                          className="inline-flex items-center gap-1 rounded-lg border border-border px-3 py-2 text-xs font-semibold"
+                        >
+                          <CloudUpload className="h-4 w-4" />{" "}
+                          {v.media_id ? "View media" : "Upload video"}
+                        </button>
+                      )}
                     </div>
                   ))}
                 </div>

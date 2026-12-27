@@ -66,10 +66,12 @@ export async function request<T>(
         : response.status === 403
           ? "This account is not the authorized shop owner."
           : response.status === 409
-            ? "A record with that slug already exists."
-            : response.status === 422
-              ? "Please check the fields and try again."
-              : "The backend is not available. Check its configuration and try again.",
+            ? "This record conflicts with another record or cannot accept the action."
+            : response.status === 502
+              ? "Cloudinary verification failed. Check your settings or retry saving the upload."
+              : response.status === 422
+                ? "Please check the fields and try again."
+                : "The backend is not available. Check its configuration and try again.",
     );
   }
   if (response.status === 204) return undefined as T;
