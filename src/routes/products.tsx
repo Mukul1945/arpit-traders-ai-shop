@@ -1,13 +1,20 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Search, X, PackageSearch, ArrowRight } from "lucide-react";
+import { loadCatalog } from "@/features/products/public-catalog";
+import { CatalogError, CatalogPending } from "@/features/products/CatalogError";
 import { SiteLayout } from "@/components/site/SiteLayout";
 import { pageMeta, breadcrumbSchema, collectionSchema, jsonLd } from "@/lib/seo";
-import { categories, filterCatalog, catalog } from "@/features/products/catalog";
+import { filterCatalog } from "@/features/products/catalog";
 import { ProductCard } from "@/features/products/ProductCard";
 
 export const Route = createFileRoute("/products")({
-  head: () => ({
+  staleTime: 0,
+  headers: () => ({ "Cache-Control": "no-store" }),
+  errorComponent: CatalogError,
+  pendingComponent: CatalogPending,
+  loader: loadCatalog,
+  head: ({ loaderData }) => ({
     ...pageMeta({
       title: "Building Materials in Bijnor - Cement, Pipes, Steel | Arpit Traders",
       description:
@@ -30,7 +37,10 @@ export const Route = createFileRoute("/products")({
           collectionSchema(
             "Building materials",
             "/products",
-            catalog.map((product) => ({ name: product.title, path: `/products/${product.slug}` })),
+            (loaderData?.products ?? []).map((product) => ({
+              name: product.title,
+              path: `/products/${product.slug}`,
+            })),
           ),
         ),
       },
@@ -43,7 +53,8 @@ function ProductsPage() {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("all");
   const [sort, setSort] = useState("featured");
-  const visible = filterCatalog(query, category, sort);
+  const { products, categories } = Route.useLoaderData();
+  const visible = filterCatalog(query, category, sort, products);
 
   function reset() {
     setQuery("");

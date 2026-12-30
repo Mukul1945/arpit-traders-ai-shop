@@ -1,14 +1,20 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { ClipboardList, MessageCircle, Trash2, ArrowRight } from "lucide-react";
+import { loadCatalog } from "@/features/products/public-catalog";
+import { CatalogError, CatalogPending } from "@/features/products/CatalogError";
 import { SiteLayout } from "@/components/site/SiteLayout";
 import { pageMeta } from "@/lib/seo";
 import { waLink, telLink } from "@/lib/site-config";
-import { getProduct } from "@/features/products/catalog";
 import { toggleQuotationItem, useQuotationSelection } from "@/features/quotation/selection";
 import { makeQuotationMessage } from "@/features/quotation/message";
 
 export const Route = createFileRoute("/quotation")({
+  staleTime: 0,
+  headers: () => ({ "Cache-Control": "no-store" }),
+  errorComponent: CatalogError,
+  pendingComponent: CatalogPending,
+  loader: loadCatalog,
   head: () =>
     pageMeta({
       title: "Request a quotation | Arpit Traders",
@@ -24,9 +30,10 @@ const field =
   "mt-2 w-full rounded-lg border border-border bg-background px-3 py-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary";
 
 function QuotationPage() {
+  const { products } = Route.useLoaderData();
   const slugs = useQuotationSelection();
   const items = slugs.flatMap((slug) => {
-    const product = getProduct(slug);
+    const product = products.find((p) => p.slug === slug);
     return product ? [product] : [];
   });
   const [requirements, setRequirements] = useState<Record<string, string>>({});

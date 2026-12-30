@@ -2,8 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
 import { absoluteUrl } from "@/lib/site-config";
 import { guides } from "@/features/blog/data";
-import { catalog } from "@/features/products/catalog";
-import { getPublishedShorts } from "@/features/shorts/data";
+import { loadCatalog, loadPublishedShorts } from "@/features/products/public-catalog";
 
 function escapeXml(value: string) {
   return value
@@ -20,7 +19,16 @@ function entry(path: string) {
 export const Route = createFileRoute("/sitemap.xml")({
   server: {
     handlers: {
-      GET: () => {
+      GET: async () => {
+        let products, videos;
+        try {
+          [{ products }, videos] = await Promise.all([loadCatalog(), loadPublishedShorts()]);
+        } catch {
+          return new Response("Catalog unavailable", {
+            status: 503,
+            headers: { "Cache-Control": "no-store" },
+          });
+        }
         const entries = [
           "/",
           "/products",
@@ -28,9 +36,8 @@ export const Route = createFileRoute("/sitemap.xml")({
           "/contact",
           "/blogs",
           ...guides.map((guide) => `/blogs/${guide.slug}`),
-          ...catalog.map((product) => `/products/${product.slug}`),
+          ...products.map((product) => `/products/${product.slug}`),
         ].map(entry);
-        const videos = getPublishedShorts();
         if (videos.length) {
           entries.push(entry("/shorts"));
           // Only published, playable videos with actual metadata are included.
@@ -49,7 +56,7 @@ export const Route = createFileRoute("/sitemap.xml")({
         return new Response(xml, {
           headers: {
             "Content-Type": "application/xml; charset=utf-8",
-            "Cache-Control": "public, max-age=3600",
+            "Cache-Control": "no-store",
           },
         });
       },

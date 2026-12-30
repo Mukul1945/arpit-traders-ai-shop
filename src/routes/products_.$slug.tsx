@@ -1,19 +1,29 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowLeft, CheckCircle2, Layers, MessageCircle, Phone, Settings2 } from "lucide-react";
+import { loadCatalog, loadPublishedShorts } from "@/features/products/public-catalog";
+import { CatalogError, CatalogPending } from "@/features/products/CatalogError";
 import { SiteLayout } from "@/components/site/SiteLayout";
 import { pageMeta, materialRangeSchema, breadcrumbSchema, jsonLd } from "@/lib/seo";
 import { waLink, telLink } from "@/lib/site-config";
-import { catalog, getProduct } from "@/features/products/catalog";
 import { QuoteButton } from "@/features/quotation/QuoteButton";
 import { ProductCard } from "@/features/products/ProductCard";
-import { getPublishedShorts } from "@/features/shorts/data";
 import { ShortCard } from "@/features/shorts/ShortCard";
 
 export const Route = createFileRoute("/products_/$slug")({
-  loader: ({ params }) => {
-    const product = getProduct(params.slug);
+  staleTime: 0,
+  headers: () => ({ "Cache-Control": "no-store" }),
+  errorComponent: CatalogError,
+  pendingComponent: CatalogPending,
+
+  loader: async ({ params }) => {
+    const [{ products }, videos] = await Promise.all([loadCatalog(), loadPublishedShorts()]);
+    const product = products.find((p) => p.slug === params.slug);
     if (!product) throw notFound();
-    return product;
+    return {
+      ...product,
+      related: products.filter((p) => p.slug !== product.slug).slice(0, 3),
+      videos: videos.filter((v) => v.productSlugs.includes(product.slug)),
+    };
   },
   head: ({ loaderData }) =>
     loaderData
@@ -49,8 +59,7 @@ export const Route = createFileRoute("/products_/$slug")({
 
 function ProductPage() {
   const product = Route.useLoaderData();
-  const related = catalog.filter((item) => item.slug !== product.slug).slice(0, 3);
-  const videos = getPublishedShorts().filter((video) => video.productSlugs.includes(product.slug));
+  const { related, videos } = product;
   const blocks = [
     { title: "Advantages", icon: CheckCircle2, items: product.advantages },
     { title: "Specifications & variants", icon: Settings2, items: product.specifications },

@@ -1,8 +1,9 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 from .config import get_settings
 from .routes import public, admin
+from .media import router as media_router
 
 
 def create_app() -> FastAPI:
@@ -15,11 +16,20 @@ def create_app() -> FastAPI:
         allow_methods=["GET", "POST", "PUT", "DELETE"],
         allow_headers=["Authorization", "Content-Type"],
     )
+
+    @app.middleware("http")
+    async def prevent_admin_caching(request: Request, call_next):
+        response = await call_next(request)
+        if request.url.path.startswith("/api/v1/"):
+            response.headers["Cache-Control"] = "no-store"
+        return response
+
     @app.get("/health")
     def health():
         return {"status": "ok", "service": "arpit-traders-api"}
     app.include_router(public, prefix="/api/v1")
     app.include_router(admin, prefix="/api/v1/admin")
+    app.include_router(media_router, prefix="/api/v1/admin")
     return app
 
 

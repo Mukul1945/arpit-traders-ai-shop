@@ -44,6 +44,10 @@ class ProductOut(ProductCreate):
     id: UUID
 
 
+class PublicProductOut(ProductOut):
+    image_urls: list[str] = Field(default_factory=list)
+
+
 class VideoDraft(Input):
     slug: Slug
     title: Title

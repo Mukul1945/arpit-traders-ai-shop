@@ -3,12 +3,12 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from sqlalchemy import select
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import IntegrityError, DBAPIError
 from sqlalchemy.orm import Session, aliased
 
 from .database import get_db
-from .models import Category, Product, Video, MediaAsset
-from .schemas import CategoryCreate, CategoryOut, ProductCreate, ProductOut, PublicVideo, VideoDraft, VideoAdminOut
+from .models import Category, Product, Video, MediaAsset, ProductMedia, utc_now
+from .schemas import CategoryCreate, CategoryOut, ProductCreate, ProductOut, PublicProductOut, PublicVideo, VideoDraft, VideoAdminOut
 from .security import require_admin
 
 DB = Annotated[Session, Depends(get_db)]
@@ -36,20 +36,36 @@ def categories(db: DB):
     return db.scalars(select(Category).order_by(Category.name)).all()
 
 
-@public.get("/products", response_model=list[ProductOut])
+def public_products(db: Session, rows: list[Product]):
+    if not rows:
+        return []
+    images = {row.id: [] for row in rows}
+    links = db.execute(
+        select(ProductMedia.product_id, MediaAsset.secure_url)
+        .join(MediaAsset, MediaAsset.id == ProductMedia.media_id)
+        .where(ProductMedia.product_id.in_(images), MediaAsset.resource_type == "image")
+        .order_by(MediaAsset.created_at.desc(), MediaAsset.id)
+    )
+    for product_id, url in links:
+        images[product_id].append(url)
+    return [PublicProductOut(**ProductOut.model_validate(row).model_dump(), image_urls=images[row.id])
+            for row in rows]
+
+
+@public.get("/products", response_model=list[PublicProductOut])
 def products(db: DB, category: str | None = Query(None, max_length=100), limit: int = Query(50, ge=1, le=100), offset: int = Query(0, ge=0)):
     query = select(Product).where(Product.status == "published")
     if category:
         query = query.join(Category, Category.id == Product.category_id).where(Category.slug == category)
-    return db.scalars(query.order_by(Product.title, Product.id).limit(limit).offset(offset)).all()
+    return public_products(db, db.scalars(query.order_by(Product.title, Product.id).limit(limit).offset(offset)).all())
 
 
-@public.get("/products/{slug}", response_model=ProductOut)
+@public.get("/products/{slug}", response_model=PublicProductOut)
 def get_product(slug: str, db: DB):
     row = db.scalar(select(Product).where(Product.slug == slug, Product.status == "published"))
     if row is None:
         raise HTTPException(404, "Product not found")
-    return row
+    return public_products(db, [row])[0]
 
 
 def video_query():
@@ -63,7 +79,7 @@ def video_query():
 
 @public.get("/videos", response_model=list[PublicVideo])
 def videos(db: DB, limit: int = Query(30, ge=1, le=100), offset: int = Query(0, ge=0)):
-    return db.execute(video_query().order_by(Video.published_at.desc()).limit(limit).offset(offset)).mappings().all()
+    return db.execute(video_query().order_by(Video.published_at.desc(), Video.id).limit(limit).offset(offset)).mappings().all()
 
 
 @public.get("/videos/{slug}", response_model=PublicVideo)
@@ -128,8 +144,30 @@ def admin_videos(db: DB):
 
 @admin.post("/videos", response_model=VideoAdminOut, status_code=201)
 def create_video_draft(data: VideoDraft, db: DB):
-    # No publish endpoint until Cloudinary's signed upload and verification flow is ready.
     row = Video(**data.model_dump(), status="draft")
     db.add(row)
     commit(db)
+    return row
+
+
+@admin.post("/videos/{video_id}/publish", response_model=VideoAdminOut)
+def publish_video(video_id: UUID, db: DB):
+    row = db.scalar(select(Video).where(Video.id == video_id).with_for_update())
+    if row is None:
+        raise HTTPException(404, "Video not found")
+    if row.status != "draft":
+        raise HTTPException(409, "Only drafts can be published")
+    media = db.get(MediaAsset, row.media_id) if row.media_id else None
+    poster = db.get(MediaAsset, row.poster_id) if row.poster_id else None
+    if not media or media.resource_type != "video" or not poster or poster.resource_type != "image":
+        raise HTTPException(409, "Upload and verify the video and thumbnail first")
+    row.status = "published"
+    row.published_at = utc_now()
+    try:
+        commit(db)
+    except DBAPIError as exc:
+        db.rollback()
+        if getattr(exc.orig, "sqlstate", None) == "42501":
+            raise HTTPException(503, "Video publication permissions are not configured") from None
+        raise
     return row
