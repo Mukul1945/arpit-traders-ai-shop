@@ -1,4 +1,5 @@
-import { loadSiteImages } from "@/features/site-images/public-images";
+import { useCatalogRecovery } from "@/features/products/use-catalog-recovery";
+import { loadSiteImages, optimizedImageUrl } from "@/features/site-images/public-images";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { loadCatalog, loadShortsPage } from "@/features/products/public-catalog";
 import { CatalogError, CatalogPending } from "@/features/products/CatalogError";
@@ -30,12 +31,18 @@ export const Route = createFileRoute("/")({
     ]);
     return { catalog, shorts, images };
   },
-  head: () => ({
+  head: ({ loaderData }) => ({
     ...pageMeta({
       title: "Arpit Traders - Hardware & Building Material Shop in Bundki",
       description:
         "Arpit Traders is a trusted hardware and building material shop in Bundki, Bijnor 246762. Authorized ACC Cement and Paras Pipes dealer serving Bundki, Nagina and nearby areas.",
       path: "/",
+      image: (() => {
+        const image = loaderData?.images.images.find(
+          (row) => row.placement === "hero" || row.placement === "about",
+        );
+        return image ? optimizedImageUrl(image, 1200) : undefined;
+      })(),
     }),
     scripts: [
       {
@@ -50,6 +57,7 @@ export const Route = createFileRoute("/")({
 function HomePage() {
   const { catalog, shorts, images } = Route.useLoaderData();
   const router = useRouter();
+  useCatalogRecovery(!catalog || !shorts);
   return (
     <SiteLayout images={images}>
       <HeroSection />
@@ -62,7 +70,8 @@ function HomePage() {
             Product catalog temporarily unavailable
           </h2>
           <p className="mt-2 text-muted-foreground">
-            Please try again, or call us for product availability.
+            Our catalog is reconnecting automatically. You can also try again or call for product
+            availability.
           </p>
           <button
             className="mt-4 rounded-lg bg-secondary px-5 py-3 font-bold text-white"

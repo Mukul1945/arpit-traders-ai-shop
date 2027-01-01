@@ -24,7 +24,7 @@ export function HeroSection() {
   );
   const mobile = useSiteImage(
     "hero_mobile",
-    desktop.custom ? desktop.src : heroMobile,
+    desktop.custom ? desktop.src.replace("w_1440,c_limit", "w_768,c_limit") : heroMobile,
     desktop.alt,
     768,
   );
@@ -78,9 +78,12 @@ export function HeroSection() {
             <source media="(max-width: 767px)" srcSet={mobile.src} />
             <motion.img
               src={desktop.src}
-              onError={() => {
-                mobile.onError();
-                desktop.onError();
+              onError={(event) => {
+                if (mobile.custom && event.currentTarget.currentSrc === mobile.src) {
+                  mobile.onError();
+                } else {
+                  desktop.onError();
+                }
               }}
               alt={desktop.custom ? desktop.alt : mobile.custom ? mobile.alt : desktop.alt}
               width={1440}

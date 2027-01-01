@@ -1,31 +1,49 @@
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { Star, ChevronDown, Phone, MessageCircle } from "lucide-react";
 import { SectionHeading } from "@/components/site/SectionHeading";
-import { telLink, waLink } from "@/lib/site-config";
+import {
+  googleReviewUrl,
+  loadGoogleReviews,
+  reviewsEnabled,
+  type GoogleReviews,
+} from "@/features/reviews/google-reviews";
+import { site, telLink, waLink } from "@/lib/site-config";
 import { faqs } from "./home-content";
 
-/* ---------------- Testimonials ---------------- */
+/* ---------------- Genuine Google reviews ---------------- */
 export function Testimonials() {
-  const reviews = [
-    {
-      name: "Rajesh Kumar",
-      role: "Contractor, Bijnor",
-      text: "I've sourced cement and steel from Arpit Traders for 8 years. Always genuine, always fair price. They never let me down on delivery.",
-    },
-    {
-      name: "Anita Sharma",
-      role: "Homeowner, Nagina",
-      text: "When we built our house, they guided us on the right cement grade and pipe sizes. Felt like family, not a shop.",
-    },
-    {
-      name: "Mohammed Aslam",
-      role: "Mason",
-      text: "Paras Pipes ka original maal yahi se milta hai. Rates bhi sabse acche. Pura Bundki area inhe jaanta hai.",
-    },
-  ];
+  const area = useRef<HTMLElement>(null);
+  const [reviews, setReviews] = useState<GoogleReviews | null>(null);
+  const [state, setState] = useState<"idle" | "loading" | "loaded" | "unavailable">("idle");
+  const started = useRef(false);
+  const load = useCallback(() => {
+    if (started.current) return;
+    started.current = true;
+    setState("loading");
+    void loadGoogleReviews()
+      .then((result) => {
+        setReviews(result);
+        setState("loaded");
+      })
+      .catch(() => {
+        setState("unavailable");
+        started.current = false;
+      });
+  }, []);
+  useEffect(() => {
+    if (!reviewsEnabled || !area.current || !("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        observer.disconnect();
+        load();
+      }
+    });
+    observer.observe(area.current);
+    return () => observer.disconnect();
+  }, [load]);
   return (
-    <section className="mx-auto max-w-7xl px-4 py-14 md:py-20 lg:px-8">
+    <section ref={area} className="mx-auto max-w-7xl px-4 py-14 md:py-20 lg:px-8">
       <SectionHeading
         eyebrow="Customer Reviews"
         title={
@@ -34,27 +52,145 @@ export function Testimonials() {
           </>
         }
       />
-      <div className="mt-12 grid gap-6 md:grid-cols-3">
-        {reviews.map((r, i) => (
-          <motion.figure
-            key={r.name}
-            initial={{ y: 20 }}
-            whileInView={{ y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: i * 0.08, duration: 0.4 }}
-            className="rounded-2xl border border-border bg-card p-6 shadow-[var(--shadow-card)]"
-          >
-            <div className="flex gap-0.5 text-primary">
-              {Array.from({ length: 5 }).map((_, idx) => (
-                <Star key={idx} className="h-4 w-4 fill-current" />
+      <div className="mt-8 rounded-3xl border border-border bg-card p-5 md:p-8">
+        <div className="flex flex-wrap items-center justify-between gap-5">
+          <div>
+            <span translate="no" className="whitespace-nowrap text-sm font-normal text-[#5e5e5e]">
+              Google Maps
+            </span>
+            {reviews?.rating != null && (
+              <div className="mt-2 flex items-center gap-2">
+                <Star aria-hidden="true" className="h-6 w-6 fill-primary text-primary" />
+                <span className="text-3xl font-bold text-secondary">
+                  {reviews.rating.toFixed(1)}
+                </span>
+                {reviews.count !== null && (
+                  <span className="text-sm text-muted-foreground">({reviews.count} ratings)</span>
+                )}
+              </div>
+            )}
+            <p className="mt-2 text-sm text-muted-foreground">
+              Read genuine customer feedback on our Google Business Profile.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <a
+              href={reviews?.reviews_url ?? reviews?.maps_url ?? site.googleBusinessProfile}
+              target="_blank"
+              rel="noreferrer"
+              className="rounded-full border border-border px-5 py-3 text-sm font-bold text-secondary"
+            >
+              Read Google reviews
+            </a>
+            <a
+              href={reviews?.write_url ?? googleReviewUrl()}
+              target="_blank"
+              rel="noreferrer"
+              className="rounded-full bg-secondary px-5 py-3 text-sm font-bold text-white"
+            >
+              Write a Google review
+            </a>
+          </div>
+        </div>
+        {reviewsEnabled && state === "loading" && (
+          <p role="status" className="mt-5 text-sm text-muted-foreground">
+            Loading Google reviews…
+          </p>
+        )}
+        {reviewsEnabled && (state === "idle" || state === "unavailable") && (
+          <div className="mt-5">
+            {state === "unavailable" && (
+              <p className="text-sm text-muted-foreground">
+                Live reviews are unavailable right now. You can still read them on Google.
+              </p>
+            )}
+            <button
+              type="button"
+              onClick={load}
+              className="mt-2 rounded-lg border border-border px-4 py-2 text-sm font-semibold"
+            >
+              {state === "idle" ? "Load live reviews" : "Try again"}
+            </button>
+          </div>
+        )}
+        {reviews && reviews.reviews.length > 0 && (
+          <>
+            <p className="mt-6 text-xs text-muted-foreground">
+              Up to five reviews, ordered by relevance by Google Maps.
+            </p>
+            <div className="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {reviews.reviews.map((review, i) => (
+                <figure key={i} className="rounded-2xl border border-border p-5">
+                  <figcaption className="flex items-center gap-3">
+                    {review.author_photo && (
+                      <img
+                        src={review.author_photo}
+                        alt=""
+                        width={40}
+                        height={40}
+                        loading="lazy"
+                        referrerPolicy="no-referrer"
+                        className="h-10 w-10 rounded-full object-cover"
+                      />
+                    )}
+                    <div className="min-w-0">
+                      {review.author_url ? (
+                        <a
+                          href={review.author_url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="break-words font-bold text-secondary hover:underline"
+                        >
+                          {review.author}
+                        </a>
+                      ) : (
+                        <p className="break-words font-bold text-secondary">{review.author}</p>
+                      )}
+                      <p className="text-xs text-muted-foreground">{review.relative_time}</p>
+                    </div>
+                  </figcaption>
+                  <div
+                    aria-label={`${review.rating} out of 5 stars`}
+                    className="mt-4 flex gap-0.5 text-primary"
+                  >
+                    {Array.from({ length: 5 }, (_, j) => (
+                      <Star
+                        key={j}
+                        aria-hidden="true"
+                        className={`h-4 w-4 ${j < review.rating ? "fill-current" : "fill-none"}`}
+                      />
+                    ))}
+                  </div>
+                  {review.text && (
+                    <blockquote className="mt-3 whitespace-pre-wrap break-words text-sm text-secondary">
+                      {review.text}
+                    </blockquote>
+                  )}
+                  {review.review_url && (
+                    <a
+                      href={review.review_url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="mt-3 inline-block text-xs font-semibold underline"
+                    >
+                      View on Google Maps
+                    </a>
+                  )}
+                </figure>
               ))}
             </div>
-            <blockquote className="mt-4 text-sm text-secondary md:text-base">"{r.text}"</blockquote>
-            <figcaption className="mt-5 border-t border-border pt-4">
-              <div className="font-bold text-secondary">{r.name}</div>
-              <div className="text-xs text-muted-foreground">{r.role}</div>
-            </figcaption>
-          </motion.figure>
+          </>
+        )}
+        {reviews?.attributions.map((item, index) => (
+          <p key={index} className="mt-2 text-xs text-muted-foreground">
+            {item.url ? (
+              <a href={item.url} target="_blank" rel="noreferrer">
+                {item.provider}
+              </a>
+            ) : (
+              item.provider
+            )}
+          </p>
         ))}
       </div>
     </section>

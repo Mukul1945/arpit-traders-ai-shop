@@ -1,5 +1,4 @@
 import { absoluteUrl, site } from "./site-config";
-import { products } from "./products";
 
 export const pageMeta = ({
   title,
@@ -51,6 +50,7 @@ export const localBusinessSchema = {
   hasMap: site.googleBusinessProfile,
   sameAs: [site.googleBusinessProfile],
   image: absoluteUrl(site.ogImage),
+  logo: absoluteUrl("/favicon.png"),
   description: site.description,
   telephone: site.phoneIntl,
   email: site.email,
@@ -86,23 +86,6 @@ export const localBusinessSchema = {
     "Sanitary ware",
     "Plumbing materials",
   ],
-  hasOfferCatalog: {
-    "@type": "OfferCatalog",
-    name: "Building material supply services",
-    itemListElement: products.map((product) => ({
-      "@type": "Offer",
-      itemOffered: {
-        "@type": "Service",
-        serviceType: `${product.title} supply`,
-        name: `${product.title} supply`,
-        description: `${product.description} ${product.localIntro}`,
-        areaServed: site.serviceAreas.map((name) => ({ "@type": "Place", name })),
-        provider: {
-          "@id": `${site.url}/#business`,
-        },
-      },
-    })),
-  },
 };
 
 export const faqSchema = (faqs: Array<{ q: string; a: string }>) => ({

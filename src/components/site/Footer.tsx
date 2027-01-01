@@ -30,6 +30,14 @@ export function Footer() {
               </div>
             </div>
           </div>
+          <a
+            href={site.googleBusinessProfile}
+            target="_blank"
+            rel="noreferrer"
+            className="mt-3 inline-flex items-center gap-2 text-sm underline"
+          >
+            Google Business Profile <ExternalLink className="h-3 w-3" />
+          </a>
           <p className="mt-4 max-w-md text-sm opacity-80">
             Serving Bundki, Nagina and nearby areas for over {site.experienceYears} years with
             original products, fair prices and reliable service. Everything you need for home
@@ -50,6 +58,7 @@ export function Footer() {
               { to: "/blogs", label: "Guides" },
               { to: "/contact", label: "Contact" },
               { to: "/quotation", label: "Request quotation" },
+              { to: "/privacy", label: "Privacy & terms" },
             ].map((l) => (
               <li key={l.to}>
                 <Link

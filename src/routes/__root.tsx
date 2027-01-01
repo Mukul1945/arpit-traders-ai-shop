@@ -84,6 +84,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "author", content: site.name },
       { name: "robots", content: "noindex, follow" },
       { name: "theme-color", content: "#ff7b30" },
+      ...(/^[A-Za-z0-9_-]+$/.test(import.meta.env.VITE_GOOGLE_SITE_VERIFICATION ?? "")
+        ? [
+            {
+              name: "google-site-verification",
+              content: import.meta.env.VITE_GOOGLE_SITE_VERIFICATION,
+            },
+          ]
+        : []),
       { property: "og:site_name", content: site.name },
       { property: "og:type", content: "website" },
       { property: "og:image", content: absoluteUrl(site.ogImage) },
@@ -104,7 +112,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     scripts: [
       {
         type: "application/ld+json",
-        children: jsonLd(localBusinessSchema),
+        children: jsonLd([
+          localBusinessSchema,
+          {
+            "@context": "https://schema.org",
+            "@type": "WebSite",
+            "@id": `${site.url}/#website`,
+            url: site.url,
+            name: site.name,
+            publisher: { "@id": `${site.url}/#business` },
+            inLanguage: "en-IN",
+          },
+        ]),
       },
     ],
   }),
