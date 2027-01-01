@@ -28,10 +28,6 @@ export const site = {
     longitude: 78.382554,
   },
   serviceAreas: ["Bundki", "Nagina", "Najibabad Road", "Bijnor district"],
-  rating: {
-    value: "5.0",
-    count: 3,
-  },
   mapsEmbed:
     "https://www.google.com/maps?q=Dwarikesh+Sugar+Mill+Bundki+Nagina+Najibabad+Road+Bijnor&output=embed",
   googleBusinessProfile: "https://share.google/o1snU2nh2OExduDdU",

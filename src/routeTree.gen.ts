@@ -14,6 +14,7 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as BlogsRouteImport } from './routes/blogs'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as GalleryRouteImport } from './routes/gallery'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProductsRouteImport } from './routes/products'
 import { Route as QuotationRouteImport } from './routes/quotation'
 import { Route as ShortsRouteImport } from './routes/shorts'
@@ -45,6 +46,11 @@ const ContactRoute = ContactRouteImport.update({
 const GalleryRoute = GalleryRouteImport.update({
   id: '/gallery',
   path: '/gallery',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProductsRoute = ProductsRouteImport.update({
@@ -89,6 +95,7 @@ export interface FileRoutesByFullPath {
   '/blogs': typeof BlogsRoute
   '/contact': typeof ContactRoute
   '/gallery': typeof GalleryRoute
+  '/privacy': typeof PrivacyRoute
   '/products': typeof ProductsRoute
   '/quotation': typeof QuotationRoute
   '/shorts': typeof ShortsRoute
@@ -103,6 +110,7 @@ export interface FileRoutesByTo {
   '/blogs': typeof BlogsRoute
   '/contact': typeof ContactRoute
   '/gallery': typeof GalleryRoute
+  '/privacy': typeof PrivacyRoute
   '/products': typeof ProductsRoute
   '/quotation': typeof QuotationRoute
   '/shorts': typeof ShortsRoute
@@ -118,6 +126,7 @@ export interface FileRoutesById {
   '/blogs': typeof BlogsRoute
   '/contact': typeof ContactRoute
   '/gallery': typeof GalleryRoute
+  '/privacy': typeof PrivacyRoute
   '/products': typeof ProductsRoute
   '/quotation': typeof QuotationRoute
   '/shorts': typeof ShortsRoute
@@ -134,6 +143,7 @@ export interface FileRouteTypes {
     | '/blogs'
     | '/contact'
     | '/gallery'
+    | '/privacy'
     | '/products'
     | '/quotation'
     | '/shorts'
@@ -148,6 +158,7 @@ export interface FileRouteTypes {
     | '/blogs'
     | '/contact'
     | '/gallery'
+    | '/privacy'
     | '/products'
     | '/quotation'
     | '/shorts'
@@ -162,6 +173,7 @@ export interface FileRouteTypes {
     | '/blogs'
     | '/contact'
     | '/gallery'
+    | '/privacy'
     | '/products'
     | '/quotation'
     | '/shorts'
@@ -177,6 +189,7 @@ export interface RootRouteChildren {
   BlogsRoute: typeof BlogsRoute
   ContactRoute: typeof ContactRoute
   GalleryRoute: typeof GalleryRoute
+  PrivacyRoute: typeof PrivacyRoute
   ProductsRoute: typeof ProductsRoute
   QuotationRoute: typeof QuotationRoute
   ShortsRoute: typeof ShortsRoute
@@ -221,6 +234,13 @@ declare module '@tanstack/react-router' {
       path: '/gallery'
       fullPath: '/gallery'
       preLoaderRoute: typeof GalleryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/products': {
@@ -281,6 +301,7 @@ const rootRouteChildren: RootRouteChildren = {
   BlogsRoute: BlogsRoute,
   ContactRoute: ContactRoute,
   GalleryRoute: GalleryRoute,
+  PrivacyRoute: PrivacyRoute,
   ProductsRoute: ProductsRoute,
   QuotationRoute: QuotationRoute,
   ShortsRoute: ShortsRoute,

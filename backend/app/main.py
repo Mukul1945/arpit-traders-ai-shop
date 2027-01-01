@@ -4,6 +4,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from .config import get_settings
 from .routes import public, admin
 from .media import router as media_router
+from .google_reviews import router as reviews_router
+from .site_images import public as images_public, admin as images_admin
 
 
 def create_app() -> FastAPI:
@@ -47,6 +49,10 @@ def create_app() -> FastAPI:
     app.include_router(public, prefix="/api/v1")
     app.include_router(admin, prefix="/api/v1/admin")
     app.include_router(media_router, prefix="/api/v1/admin")
+
+    app.include_router(reviews_router, prefix="/api/v1")
+    app.include_router(images_public, prefix="/api/v1")
+    app.include_router(images_admin, prefix="/api/v1/admin")
 
     return app
 

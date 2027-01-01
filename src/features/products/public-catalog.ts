@@ -26,7 +26,7 @@ type ApiVideo = {
   published_at: string;
 };
 
-function apiBase() {
+export function apiBase() {
   const url = new URL(configured!);
   if (
     url.username ||

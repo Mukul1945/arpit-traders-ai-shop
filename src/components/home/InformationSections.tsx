@@ -14,10 +14,12 @@ import {
 import { SectionHeading } from "@/components/site/SectionHeading";
 import { site } from "@/lib/site-config";
 import { brands } from "@/lib/products";
+import { useSiteImage } from "@/features/site-images/SiteImagesProvider";
 import shopImg from "@/assets/gallery-shop.webp";
 
 /* ---------------- About ---------------- */
 export function AboutSection() {
+  const photo = useSiteImage("about", shopImg, "Arpit Traders hardware shop", 1120);
   return (
     <section className="mx-auto max-w-7xl px-4 py-14 md:py-20 lg:px-8">
       <div className="grid gap-12 md:grid-cols-2 md:items-center">
@@ -79,12 +81,13 @@ export function AboutSection() {
           <div className="absolute -inset-4 -z-10 rounded-3xl bg-gradient-to-tr from-primary/20 to-secondary/10 blur-2xl" />
           <div className="overflow-hidden rounded-3xl shadow-[var(--shadow-card)]">
             <img
-              src={shopImg}
+              src={photo.src}
+              onError={photo.onError}
               loading="lazy"
               decoding="async"
               width={1120}
               height={840}
-              alt="Inside Arpit Traders hardware shop"
+              alt={photo.alt}
               className="h-full w-full object-cover"
             />
           </div>
@@ -136,8 +139,8 @@ export function LocalSupplySection() {
             materials. Ask our team about product variants, current rates and local delivery.
           </p>
           <p lang="hi" className="mt-4 text-sm leading-7 text-muted-foreground">
-            बुंदकी और नगीना में सीमेंट, सरिया, पाइप, पानी की टंकी और प्लंबिंग का सामान चाहिए? कीमत,
-            उपलब्धता और डिलीवरी की जानकारी के लिए अर्पित ट्रेडर्स से संपर्क करें।
+            बुंदकी और नगीना में सीमेंट, सरिया, पाइप, पानी की टंकी और प्लंबिंग का सामान चाहिए? कीमत, उपलब्धता और
+            डिलीवरी की जानकारी के लिए अर्पित ट्रेडर्स से संपर्क करें।
           </p>
         </div>
 

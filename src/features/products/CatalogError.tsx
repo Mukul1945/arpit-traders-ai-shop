@@ -9,7 +9,9 @@ export function CatalogError({ reset }: { reset: () => void }) {
         <h1 className="text-2xl font-bold text-secondary">
           The shop catalog is temporarily unavailable
         </h1>
-        <p className="mt-3 text-muted-foreground">Please try again in a moment.</p>
+        <p className="mt-3 text-muted-foreground">
+          The server may be starting. Please try again in a moment.
+        </p>
         <button
           className="mt-5 rounded-lg bg-secondary px-5 py-3 font-bold text-white"
           onClick={() => {

@@ -136,7 +136,7 @@ def media_client(client, monkeypatch):
     def verified(data, settings):
         prefix = "https://res.cloudinary.com/examplecloud/"
         pid = data["public_id"]
-        if data["kind"] == "product":
+        if data["kind"] in ("product", "site_image"):
             return prefix + "image/upload/v1/" + pid + ".jpg", None
         return prefix + "video/upload/v1/" + pid + ".mp4", prefix + "video/upload/so_0/v1/" + pid + ".jpg"
     monkeypatch.setattr(media, "verify_provider", verified)
@@ -224,3 +224,56 @@ def test_media_rejects_unverified_provider_metadata(monkeypatch):
     with pytest.raises(HTTPException) as err:
         media.verify_provider(data, settings)
     assert err.value.status_code == 422
+
+
+def test_site_image_lifecycle(media_client):
+    c = media_client
+    admin = "/api/v1/admin/site-images"
+    public = "/api/v1/site-images"
+    params = {"placement": "about", "title": "Real shop photo", "alt": "Arpit Traders in Bundki"}
+
+    def create(placement="about"):
+        r = c.post(admin, json={**params, "placement": placement}, headers=auth())
+        assert r.status_code == 201, r.text
+        return r.json()["id"]
+
+    def upload(image_id):
+        payload = {"kind": "site_image", "target_id": image_id, "size": 1024, "mime_type": "image/png"}
+        assert c.post("/api/v1/admin/media/sign", json=payload, headers=auth("other")).status_code == 403
+        assert c.post("/api/v1/admin/media/sign", json={**payload, "mime_type": "image/svg+xml"}, headers=auth()).status_code == 422
+        signed = c.post("/api/v1/admin/media/sign", json=payload, headers=auth())
+        assert signed.status_code == 200, signed.text
+        assert signed.json()["upload_url"].endswith("/image/upload")
+        ticket = signed.json()["ticket"]
+        r = c.post("/api/v1/admin/media/complete", json={"ticket": ticket}, headers=auth())
+        assert r.status_code == 200, r.text
+        assert r.json()[0]["resource_type"] == "image"
+        assert c.post("/api/v1/admin/media/complete", json={"ticket": ticket}, headers=auth()).json() == r.json()
+        assert c.post("/api/v1/admin/media/sign", json=payload, headers=auth()).status_code == 409
+
+    assert c.get(admin).status_code == 401
+    assert c.get(admin, headers=auth("other")).status_code == 403
+    assert c.post(admin, json=params, headers=auth("other")).status_code == 403
+    assert c.post(admin, json={**params, "status": "published"}, headers=auth()).status_code == 422
+    assert c.post(admin, json={**params, "alt": "   "}, headers=auth()).status_code == 422
+    a = create()
+    assert c.get(public).json() == []
+    assert c.post(f"{admin}/{a}/publish", headers=auth()).status_code == 409
+    upload(a)
+    assert c.get(public).json() == []
+    assert c.post(f"{admin}/{a}/publish", headers=auth()).status_code == 200
+    assert [x["id"] for x in c.get(public).json()] == [a]
+    b = create()
+    upload(b)
+    assert [x["id"] for x in c.get(public).json()] == [a]
+    assert c.post(f"{admin}/{b}/publish", headers=auth()).status_code == 200
+    assert [x["id"] for x in c.get(public).json()] == [b]
+    assert next(x for x in c.get(admin, headers=auth()).json() if x["id"] == a)["status"] == "archived"
+    for _ in range(2):
+        gallery = create("gallery")
+        upload(gallery)
+        assert c.post(f"{admin}/{gallery}/publish", headers=auth()).status_code == 200
+    assert len(c.get(public).json()) == 3
+    assert c.put(f"{admin}/{b}", json={"title": "Updated", "alt": "Shop entrance", "sort_order": 5}, headers=auth()).status_code == 200
+    assert c.post(f"{admin}/{b}/archive", headers=auth()).status_code == 200
+    assert len(c.get(public).json()) == 2

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ClipboardList, Menu, Phone, X } from "lucide-react";
 import { useQuotationSelection } from "@/features/quotation/selection";
+import { useSiteImage } from "@/features/site-images/SiteImagesProvider";
 import logo from "@/assets/logo.webp";
 import { site, telLink } from "@/lib/site-config";
 
@@ -15,6 +16,7 @@ const nav = [
 ] as const;
 
 export function Header() {
+  const brand = useSiteImage("logo", logo, "Arpit Traders logo", 160);
   const count = useQuotationSelection().length;
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
@@ -41,8 +43,9 @@ export function Header() {
           onClick={() => setOpen(false)}
         >
           <img
-            src={logo}
-            alt="Arpit Traders logo"
+            src={brand.src}
+            onError={brand.onError}
+            alt={brand.alt}
             width={56}
             height={56}
             className="h-11 w-11 object-contain md:h-14 md:w-14"
