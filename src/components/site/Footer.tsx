@@ -1,17 +1,20 @@
 import { Link } from "@tanstack/react-router";
 import { MapPin, Phone, MessageCircle, Clock, ExternalLink, Mail } from "lucide-react";
+import { useSiteImage } from "@/features/site-images/SiteImagesProvider";
 import logo from "@/assets/logo.webp";
 import { site, telLink, waLink } from "@/lib/site-config";
 
 export function Footer() {
+  const brand = useSiteImage("logo", logo, "Arpit Traders", 160);
   return (
     <footer className="bg-secondary text-secondary-foreground">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 md:grid-cols-4 lg:px-8">
         <div className="md:col-span-2">
           <div className="flex items-center gap-3">
             <img
-              src={logo}
-              alt="Arpit Traders"
+              src={brand.src}
+              onError={brand.onError}
+              alt={brand.alt}
               width={56}
               height={56}
               loading="lazy"

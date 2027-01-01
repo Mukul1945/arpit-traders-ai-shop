@@ -9,12 +9,25 @@ import {
   MapPin,
   Truck,
 } from "lucide-react";
+import { useSiteImage } from "@/features/site-images/SiteImagesProvider";
 import heroImg from "@/assets/hero-store.webp";
 import heroMobile from "@/assets/hero-store-mobile.webp";
 import { site, telLink } from "@/lib/site-config";
 
 export function HeroSection() {
   const reduceMotion = useReducedMotion();
+  const desktop = useSiteImage(
+    "hero",
+    heroImg,
+    "Showcase of cement, pipes, steel and water tanks available at Arpit Traders",
+    1440,
+  );
+  const mobile = useSiteImage(
+    "hero_mobile",
+    desktop.custom ? desktop.src : heroMobile,
+    desktop.alt,
+    768,
+  );
 
   return (
     <section className="relative isolate overflow-hidden bg-secondary text-secondary-foreground">
@@ -61,20 +74,25 @@ export function HeroSection() {
           </div>
         </div>
         <div className="relative min-h-[260px] overflow-hidden sm:min-h-[340px] lg:min-h-full">
-          <motion.img
-            src={heroImg}
-            srcSet={`${heroMobile} 768w, ${heroImg} 1440w`}
-            sizes="(min-width: 1440px) 700px, (min-width: 1024px) 50vw, 100vw"
-            alt="Showcase of cement, pipes, steel and water tanks available at Arpit Traders"
-            width={1440}
-            height={960}
-            fetchPriority="high"
-            decoding="async"
-            initial={reduceMotion ? false : { scale: 1.045 }}
-            animate={{ scale: 1 }}
-            transition={{ duration: reduceMotion ? 0 : 1.4, ease: "easeOut" }}
-            className="absolute inset-0 h-full w-full object-cover object-center"
-          />
+          <picture>
+            <source media="(max-width: 767px)" srcSet={mobile.src} />
+            <motion.img
+              src={desktop.src}
+              onError={() => {
+                mobile.onError();
+                desktop.onError();
+              }}
+              alt={desktop.custom ? desktop.alt : mobile.custom ? mobile.alt : desktop.alt}
+              width={1440}
+              height={960}
+              fetchPriority="high"
+              decoding="async"
+              initial={reduceMotion ? false : { scale: 1.045 }}
+              animate={{ scale: 1 }}
+              transition={{ duration: reduceMotion ? 0 : 1.4, ease: "easeOut" }}
+              className="absolute inset-0 h-full w-full object-cover object-center"
+            />
+          </picture>
           <div
             aria-hidden="true"
             className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent"
