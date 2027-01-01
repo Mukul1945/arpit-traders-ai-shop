@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { CloudUpload, X } from "lucide-react";
-import { request } from "./api";
+import { ApiError, request } from "./api";
 
-export type MediaTarget = { kind: "product" | "video"; id: string; title: string };
+export type MediaTarget = { kind: "product" | "video" | "site_image"; id: string; title: string };
 type Asset = { id: string; secure_url: string; resource_type: "image" | "video" };
 type SignedUpload = { upload_url: string; fields: Record<string, string>; ticket: string };
 
@@ -43,6 +43,7 @@ export function MediaPanel({
   setBusy,
   onClose,
   onSaved,
+  onAuthError,
 }: {
   target: MediaTarget;
   token: string;
@@ -50,6 +51,7 @@ export function MediaPanel({
   setBusy: (value: boolean) => void;
   onClose: () => void;
   onSaved: () => Promise<void>;
+  onAuthError?: () => void;
 }) {
   const [assets, setAssets] = useState<Asset[]>([]);
   const [file, setFile] = useState<File | null>(null);
@@ -58,6 +60,7 @@ export function MediaPanel({
   const [error, setError] = useState("");
   const [status, setStatus] = useState("Loading media…");
   const isVideo = target.kind === "video";
+  const isSiteImage = target.kind === "site_image";
   const maxMB = isVideo ? 50 : 8;
 
   useEffect(() => {
@@ -89,7 +92,11 @@ export function MediaPanel({
     setAssets(result);
     setTicket("");
     setFile(null);
-    setStatus("Media saved. Existing public website is unchanged.");
+    setStatus(
+      isSiteImage
+        ? "Image saved to the draft. Close the upload panel, then publish it when ready."
+        : "Media saved. Existing public website is unchanged.",
+    );
     await onSaved();
   }
 
@@ -124,6 +131,7 @@ export function MediaPanel({
       await finish(signed.ticket);
     } catch (err) {
       setStatus("");
+      if (err instanceof ApiError && [401, 403].includes(err.status)) onAuthError?.();
       setError(err instanceof Error ? err.message : "Upload failed.");
     } finally {
       setBusy(false);
@@ -132,7 +140,7 @@ export function MediaPanel({
 
   const canUpload = isVideo
     ? !assets.some((asset) => asset.resource_type === "video")
-    : assets.length < 8;
+    : assets.length < (isSiteImage ? 1 : 8);
   return (
     <section
       className="mb-5 rounded-xl border border-primary/40 bg-background p-4 sm:p-5"
@@ -141,7 +149,8 @@ export function MediaPanel({
       <div className="flex items-start justify-between gap-3">
         <div>
           <h3 className="font-bold text-secondary">
-            {isVideo ? "Video media" : "Product images"} — {target.title}
+            {isVideo ? "Video media" : isSiteImage ? "Website image" : "Product images"} —{" "}
+            {target.title}
           </h3>
           <p className="mt-1 text-sm text-muted-foreground">
             Files are delivered by Cloudinary. Anyone with the delivery URL may view them; drafts
@@ -151,7 +160,15 @@ export function MediaPanel({
         <button
           type="button"
           disabled={busy}
-          onClick={onClose}
+          onClick={() => {
+            if (
+              !ticket ||
+              window.confirm(
+                "The file was uploaded but not saved. Close anyway? You may need to remove the unlinked file in Cloudinary.",
+              )
+            )
+              onClose();
+          }}
           aria-label="Close media manager"
           className="rounded-lg border p-2"
         >
@@ -174,7 +191,7 @@ export function MediaPanel({
               <img
                 key={asset.id}
                 src={asset.secure_url}
-                alt={isVideo ? "Video thumbnail" : "Product image"}
+                alt={isVideo ? "Video thumbnail" : isSiteImage ? target.title : "Product image"}
                 loading="lazy"
                 className="aspect-square w-full rounded-lg border bg-muted object-contain"
               />

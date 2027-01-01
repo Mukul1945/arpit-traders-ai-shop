@@ -1,17 +1,20 @@
 import { Link } from "@tanstack/react-router";
 import { MapPin, Phone, MessageCircle, Clock, ExternalLink, Mail } from "lucide-react";
+import { useSiteImage } from "@/features/site-images/SiteImagesProvider";
 import logo from "@/assets/logo.webp";
 import { site, telLink, waLink } from "@/lib/site-config";
 
 export function Footer() {
+  const brand = useSiteImage("logo", logo, "Arpit Traders", 160);
   return (
     <footer className="bg-secondary text-secondary-foreground">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 md:grid-cols-4 lg:px-8">
         <div className="md:col-span-2">
           <div className="flex items-center gap-3">
             <img
-              src={logo}
-              alt="Arpit Traders"
+              src={brand.src}
+              onError={brand.onError}
+              alt={brand.alt}
               width={56}
               height={56}
               loading="lazy"
@@ -27,6 +30,14 @@ export function Footer() {
               </div>
             </div>
           </div>
+          <a
+            href={site.googleBusinessProfile}
+            target="_blank"
+            rel="noreferrer"
+            className="mt-3 inline-flex items-center gap-2 text-sm underline"
+          >
+            Google Business Profile <ExternalLink className="h-3 w-3" />
+          </a>
           <p className="mt-4 max-w-md text-sm opacity-80">
             Serving Bundki, Nagina and nearby areas for over {site.experienceYears} years with
             original products, fair prices and reliable service. Everything you need for home
@@ -47,6 +58,7 @@ export function Footer() {
               { to: "/blogs", label: "Guides" },
               { to: "/contact", label: "Contact" },
               { to: "/quotation", label: "Request quotation" },
+              { to: "/privacy", label: "Privacy & terms" },
             ].map((l) => (
               <li key={l.to}>
                 <Link
