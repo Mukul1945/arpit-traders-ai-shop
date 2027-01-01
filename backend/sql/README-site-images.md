@@ -1,7 +1,6 @@
-# Phase 9.1 — website and gallery image backend
+# Phases 9.1–9.2 — website and gallery image management
 
-This is the first backend-only step. It does not modify the public frontend or
-admin UI. Keep the currently working Render branch and Vercel deployment intact
+The backend and owner administration interface are implemented. The visitor-facing website still uses bundled images. Keep the currently working Render branch and Vercel deployment intact
 until the complete feature is reviewed and verified.
 
 ## Database setup (development first)
@@ -38,5 +37,27 @@ Archiving hides the entry but does not delete the Cloudinary resource.
 
 Tests run against disposable SQLite and simulated Cloudinary/auth responses;
 they do not establish that PostgreSQL permissions or real uploads work.
-Next step: implement React admin media controls and public image loading with
-bundled image fallbacks, then validate on a preview environment.
+Next step: implement public image loading with bundled image fallbacks, then validate on a preview environment.
+
+
+## Admin preview checklist
+
+1. Start the development backend against a test database and the frontend with
+   the existing development configuration. Sign in as the owner.
+2. Open Website Images. Create an About Us draft with title and alt text.
+   Upload a permitted image, close the upload panel, then confirm publication.
+3. Create a replacement and verify the old published record becomes archived.
+4. Open Gallery. Create a draft, upload a photo, publish, edit description and
+   display order, filter by category, then archive. Repeat for other photos.
+5. Simulate a failed upload completion: use Retry saving uploaded media rather
+   than uploading again. Check that a draft is never publicly listed.
+6. Check existing product/video upload functionality and mobile layout.
+7. Sign out and confirm image controls are inaccessible.
+8. After the public image integration, verify the uploaded photo is visible
+   only after publishing; archiving falls back to the original website image.
+
+Phase 9.2 validation: TypeScript, targeted ESLint, frontend production build,
+and unauthenticated admin SSR/noindex smoke test passed locally. Browser
+interaction and actual Cloudinary/PostgreSQL preview verification remain
+required before production deployment. The gallery accepts multiple records
+with one image uploaded per draft.

@@ -13,6 +13,8 @@ import {
   CloudUpload,
   X,
   RefreshCw,
+  Image,
+  Images,
 } from "lucide-react";
 import { pageMeta } from "@/lib/seo";
 import {
@@ -27,6 +29,7 @@ import {
 } from "@/features/admin/api";
 import logo from "@/assets/logo.webp";
 import { MediaPanel, type MediaTarget } from "@/features/admin/MediaPanel";
+import { SiteImagesPanel } from "@/features/admin/SiteImagesPanel";
 
 export const Route = createFileRoute("/admin")({
   head: () =>
@@ -52,7 +55,7 @@ const initialDraft = (category: string): ProductInput => ({
   applications: [],
   status: "draft",
 });
-type Tab = "products" | "videos" | "categories";
+type Tab = "products" | "videos" | "categories" | "website-images" | "gallery";
 type Data = { products: Product[]; categories: Category[]; videos: Video[] };
 
 function AdminPage() {
@@ -70,6 +73,7 @@ function AdminPage() {
   const [notice, setNotice] = useState("");
   const [archiveTarget, setArchiveTarget] = useState<Product | null>(null);
   const [mediaTarget, setMediaTarget] = useState<MediaTarget | null>(null);
+  const [imageUploadOpen, setImageUploadOpen] = useState(false);
 
   async function load(access: string) {
     const [products, categories, videos] = await Promise.all([
@@ -81,6 +85,8 @@ function AdminPage() {
   }
   function reset() {
     setToken("");
+    setTab("products");
+    setImageUploadOpen(false);
     setData({ products: [], categories: [], videos: [] });
     setEditing(null);
     setArchiveTarget(null);
@@ -167,7 +173,7 @@ function AdminPage() {
           </div>
           {token ? (
             <button
-              disabled={busy}
+              disabled={busy || imageUploadOpen}
               onClick={() => void signOut()}
               className="inline-flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm font-semibold"
             >
@@ -248,15 +254,17 @@ function AdminPage() {
               <h1 className="text-3xl font-extrabold text-secondary">Shop dashboard</h1>
               <p className="mt-1 text-sm text-muted-foreground">Cloud catalog management</p>
             </div>
-            <button
-              disabled={busy}
-              onClick={() => void action(async () => {}, "Catalog refreshed.")}
-              className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-2 text-sm font-semibold"
-            >
-              <RefreshCw className="h-4 w-4" /> Refresh
-            </button>
+            {tab !== "website-images" && tab !== "gallery" && (
+              <button
+                disabled={busy}
+                onClick={() => void action(async () => {}, "Catalog refreshed.")}
+                className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-2 text-sm font-semibold"
+              >
+                <RefreshCw className="h-4 w-4" /> Refresh
+              </button>
+            )}
           </div>
-          <div className="mt-6 grid gap-3 sm:grid-cols-3">
+          <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
             {(
               [
                 { id: "products", label: "Products", value: data.products.length, icon: Package },
@@ -272,16 +280,20 @@ function AdminPage() {
                   value: data.categories.length,
                   icon: Layers,
                 },
+                { id: "website-images", label: "Website images", value: "Manage", icon: Image },
+                { id: "gallery", label: "Gallery", value: "Manage", icon: Images },
               ] as const
             ).map(({ id, label, value, icon: Icon }) => (
               <button
                 key={id}
-                disabled={busy}
+                disabled={busy || imageUploadOpen}
                 onClick={() => {
                   setMediaTarget(null);
                   setTab(id);
                   setEditing(null);
                   setArchiveTarget(null);
+                  setError("");
+                  setNotice("");
                 }}
                 aria-pressed={tab === id}
                 className={`rounded-xl border bg-card p-5 text-left transition-colors ${tab === id ? "border-primary ring-1 ring-primary" : "border-border hover:border-primary/40"}`}
@@ -290,7 +302,11 @@ function AdminPage() {
                   {label}
                   <Icon className="h-5 w-5" />
                 </div>
-                <p className="mt-3 text-3xl font-extrabold text-secondary">{value}</p>
+                <p
+                  className={`mt-3 font-extrabold text-secondary ${typeof value === "number" ? "text-3xl" : "text-xl"}`}
+                >
+                  {value}
+                </p>
               </button>
             ))}
           </div>
@@ -321,6 +337,21 @@ function AdminPage() {
                 setBusy={setBusy}
                 onClose={() => setMediaTarget(null)}
                 onSaved={() => load(token)}
+              />
+            )}
+
+            {(tab === "website-images" || tab === "gallery") && (
+              <SiteImagesPanel
+                key={tab}
+                mode={tab === "gallery" ? "gallery" : "website"}
+                token={token}
+                busy={busy}
+                setBusy={setBusy}
+                onUploadOpenChange={setImageUploadOpen}
+                onAuthError={() => {
+                  void signOut();
+                  setError("Session expired. Please sign in again.");
+                }}
               />
             )}
 
