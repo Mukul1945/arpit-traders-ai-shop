@@ -1,3 +1,4 @@
+import { matchesMaterialQuery } from "./local-materials";
 import { products, type Product } from "@/lib/products";
 
 export const categories = [
@@ -24,20 +25,9 @@ export function getProduct(slug: string) {
 }
 
 export function filterCatalog(query: string, category: string, sort: string, source = catalog) {
-  const tokens = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
   const result = source.filter((product) => {
     if (category !== "all" && product.category !== category) return false;
-    const searchable = [
-      product.title,
-      product.categoryName,
-      product.description,
-      product.localIntro,
-      ...product.specifications,
-      ...product.applications,
-    ]
-      .join(" ")
-      .toLowerCase();
-    return tokens.every((token) => searchable.includes(token));
+    return matchesMaterialQuery(product, query);
   });
   if (sort === "az") result.sort((a, b) => a.title.localeCompare(b.title));
   if (sort === "za") result.sort((a, b) => b.title.localeCompare(a.title));
