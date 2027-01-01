@@ -47,7 +47,7 @@ export const localBusinessSchema = {
   name: site.name,
   slogan: site.tagline,
   url: site.url,
-  hasMap: site.googleBusinessProfile,
+  hasMap: site.mapsLink,
   sameAs: [site.googleBusinessProfile],
   image: absoluteUrl(site.ogImage),
   logo: absoluteUrl("/favicon.png"),

@@ -28,10 +28,10 @@ export const site = {
     longitude: 78.382554,
   },
   serviceAreas: ["Bundki", "Nagina", "Najibabad Road", "Bijnor district"],
-  mapsEmbed:
-    "https://www.google.com/maps?q=Dwarikesh+Sugar+Mill+Bundki+Nagina+Najibabad+Road+Bijnor&output=embed",
+  mapsEmbed: "https://www.google.com/maps?q=Arpit+Traders+Bundki+Bijnor&output=embed",
   googleBusinessProfile: "https://share.google/o1snU2nh2OExduDdU",
-  mapsLink: "https://share.google/o1snU2nh2OExduDdU",
+  mapsLink:
+    "https://www.google.com/maps/search/?api=1&query=Arpit+Traders+Bundki+Bijnor&query_place_id=ChIJS8Xr6PjfCzkROvP6l4Wo81k",
   experienceYears: 20,
 } as const;
 

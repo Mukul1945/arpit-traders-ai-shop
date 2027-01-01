@@ -7,6 +7,8 @@ import { pageMeta, materialRangeSchema, breadcrumbSchema, jsonLd } from "@/lib/s
 import { waLink, telLink } from "@/lib/site-config";
 import { QuoteButton } from "@/features/quotation/QuoteButton";
 import { ProductCard } from "@/features/products/ProductCard";
+import { materialGuidance, productPageMeta } from "@/features/products/local-materials";
+import { ProductEnquiry } from "@/features/products/ProductEnquiry";
 import { ShortCard } from "@/features/shorts/ShortCard";
 
 export const Route = createFileRoute("/products_/$slug")({
@@ -16,12 +18,21 @@ export const Route = createFileRoute("/products_/$slug")({
   pendingComponent: CatalogPending,
 
   loader: async ({ params }) => {
-    const [{ products }, videos] = await Promise.all([loadCatalog(), loadPublishedShorts()]);
+    const [{ products }, videos] = await Promise.all([
+      loadCatalog(),
+      loadPublishedShorts().catch(() => []),
+    ]);
     const product = products.find((p) => p.slug === params.slug);
     if (!product) throw notFound();
     return {
       ...product,
-      related: products.filter((p) => p.slug !== product.slug).slice(0, 3),
+      related: products
+        .filter((p) => p.slug !== product.slug)
+        .sort(
+          (a, b) =>
+            Number(b.category === product.category) - Number(a.category === product.category),
+        )
+        .slice(0, 3),
       videos: videos.filter((v) => v.productSlugs.includes(product.slug)),
     };
   },
@@ -29,8 +40,7 @@ export const Route = createFileRoute("/products_/$slug")({
     loaderData
       ? {
           ...pageMeta({
-            title: `${loaderData.title} in Bundki & Nagina | Arpit Traders`,
-            description: loaderData.localIntro,
+            ...productPageMeta(loaderData),
             path: `/products/${loaderData.slug}`,
             image: loaderData.image,
           }),
@@ -60,11 +70,12 @@ export const Route = createFileRoute("/products_/$slug")({
 function ProductPage() {
   const product = Route.useLoaderData();
   const { related, videos } = product;
+  const guidance = materialGuidance(product);
   const blocks = [
     { title: "Advantages", icon: CheckCircle2, items: product.advantages },
     { title: "Specifications & variants", icon: Settings2, items: product.specifications },
     { title: "Common applications", icon: Layers, items: product.applications },
-  ];
+  ].filter((block) => block.items.length > 0);
   return (
     <SiteLayout>
       <div className="mx-auto max-w-7xl px-4 py-8 md:py-12 lg:px-8">
@@ -90,7 +101,7 @@ function ProductPage() {
               src={product.image}
               width={1024}
               height={1024}
-              alt={product.title}
+              alt={`${product.title} – Arpit Traders, Bundki`}
               fetchPriority="high"
               decoding="async"
               className="aspect-[4/3] w-full object-cover lg:h-full"
@@ -137,25 +148,34 @@ function ProductPage() {
             </div>
           </div>
         </div>
-        <section className="mt-12 grid gap-4 md:grid-cols-3" aria-label="Product information">
-          {blocks.map(({ title, icon: Icon, items }) => (
-            <article key={title} className="rounded-2xl border border-border bg-card p-6">
-              <Icon aria-hidden="true" className="mb-3 h-6 w-6 text-secondary" />
-              <h2 className="text-lg font-bold text-secondary">{title}</h2>
-              <ul className="mt-4 space-y-3 text-sm leading-6 text-muted-foreground">
-                {items.map((item) => (
-                  <li key={item} className="flex gap-2">
-                    <span
-                      aria-hidden="true"
-                      className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary"
-                    />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </article>
-          ))}
-        </section>
+        <ProductEnquiry product={product} />
+        {blocks.length > 0 && (
+          <section className="mt-12 grid gap-4 md:grid-cols-3" aria-label="Product information">
+            {blocks.map(({ title, icon: Icon, items }) => (
+              <article key={title} className="rounded-2xl border border-border bg-card p-6">
+                <Icon aria-hidden="true" className="mb-3 h-6 w-6 text-secondary" />
+                <h2 className="text-lg font-bold text-secondary">{title}</h2>
+                <ul className="mt-4 space-y-3 text-sm leading-6 text-muted-foreground">
+                  {items.map((item) => (
+                    <li key={item} className="flex gap-2">
+                      <span
+                        aria-hidden="true"
+                        className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary"
+                      />
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            ))}
+          </section>
+        )}
+        {guidance && (
+          <section className="mt-10 rounded-2xl border border-border p-5 md:p-8">
+            <h2 className="text-xl font-bold text-secondary">{guidance.question}</h2>
+            <p className="mt-3 leading-7 text-muted-foreground">{guidance.answer}</p>
+          </section>
+        )}
         {videos.length > 0 && (
           <section className="mt-12">
             <h2 className="mb-5 text-2xl font-extrabold text-secondary">Related videos</h2>

@@ -89,14 +89,16 @@ function ProductsPage() {
         <div className="rounded-2xl border border-border bg-card p-4 sm:p-6">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
             <label className="flex-1">
-              <span className="mb-2 block text-sm font-bold text-secondary">Search materials</span>
+              <span className="mb-2 block text-sm font-bold text-secondary">
+                Search materials / सामान खोजें
+              </span>
               <span className="flex items-center gap-2 rounded-xl border border-border px-3 focus-within:ring-2 focus-within:ring-primary">
                 <Search aria-hidden="true" className="h-5 w-5 text-muted-foreground" />
                 <input
                   type="search"
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
-                  placeholder="Try CPVC, 50 kg, water tank…"
+                  placeholder="Try cement, सरिया, पानी की टंकी…"
                   className="min-w-0 flex-1 bg-transparent py-3 outline-none"
                 />
                 {query && (
