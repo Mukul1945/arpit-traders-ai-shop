@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 from uuid import UUID, uuid4
 
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, JSON, MetaData, String, Text, Uuid
+from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, Integer, JSON, MetaData, String, Text, Uuid, text
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
@@ -90,3 +90,27 @@ class EnquiryItem(Base):
     enquiry_id: Mapped[UUID] = mapped_column(ForeignKey("shop.enquiries.id"), index=True)
     product_id: Mapped[UUID] = mapped_column(ForeignKey("shop.products.id"))
     requirement: Mapped[str] = mapped_column(String(150))
+
+
+class SiteImage(Base):
+    """A draft or published image for a site slot or the gallery."""
+    __tablename__ = "site_images"
+    __table_args__ = (
+        CheckConstraint("placement IN ('about', 'hero', 'hero_mobile', 'logo', 'gallery')", name="site_image_placement"),
+        CheckConstraint("status IN ('draft', 'published', 'archived')", name="site_image_status"),
+        CheckConstraint("status <> 'published' OR media_id IS NOT NULL", name="site_image_published_media"),
+        CheckConstraint("sort_order >= 0", name="site_image_sort"),
+        CheckConstraint("category IN ('shop', 'products', 'deliveries', 'construction', 'other')", name="site_image_category"),
+        Index("uq_site_image_published_slot", "placement", unique=True,
+              postgresql_where=text("status = 'published' AND placement <> 'gallery'"),
+              sqlite_where=text("status = 'published' AND placement <> 'gallery'")),
+    )
+    id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, default=uuid4)
+    placement: Mapped[str] = mapped_column(String(20), nullable=False)
+    title: Mapped[str] = mapped_column(String(150), nullable=False)
+    alt: Mapped[str] = mapped_column(String(200), nullable=False)
+    category: Mapped[str] = mapped_column(String(30), nullable=False, default="shop")
+    sort_order: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    status: Mapped[str] = mapped_column(String(20), nullable=False, default="draft")
+    media_id: Mapped[UUID | None] = mapped_column(ForeignKey("shop.media_assets.id"), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)

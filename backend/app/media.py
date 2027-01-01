@@ -22,7 +22,7 @@ from sqlalchemy.orm import Session
 
 from .config import Settings, get_settings
 from .database import get_db
-from .models import MediaAsset, Product, ProductMedia, Video
+from .models import MediaAsset, Product, ProductMedia, SiteImage, Video
 from .security import require_admin
 
 
@@ -36,22 +36,25 @@ router = APIRouter(
     dependencies=[Depends(require_admin)]
 )
 
-Kind = Literal["product", "video"]
+Kind = Literal["product", "video", "site_image"]
 
 
 # Upload restrictions
 LIMITS = {
     "product": 8 * 1024 * 1024,
+    "site_image": 8 * 1024 * 1024,
     "video": 50 * 1024 * 1024
 }
 
 FORMATS = {
     "product": ("jpg", "jpeg", "png", "webp"),
+    "site_image": ("jpg", "jpeg", "png", "webp"),
     "video": ("mp4",)
 }
 
 MIME = {
     "product": {"image/jpeg", "image/png", "image/webp"},
+    "site_image": {"image/jpeg", "image/png", "image/webp"},
     "video": {"video/mp4"}
 }
 
@@ -169,7 +172,7 @@ def read_ticket(ticket: str, secret: str):
 # Find product or video record
 def target(db: Session, kind: Kind, target_id: UUID):
 
-    model = Product if kind == "product" else Video
+    model = {"product": Product, "video": Video, "site_image": SiteImage}[kind]
 
     row = db.get(model, target_id)
 
@@ -196,6 +199,10 @@ def existing_media(db: Session, kind: Kind, target_id: UUID):
             .order_by(MediaAsset.created_at)
         ).all()
 
+    if kind == "site_image":
+        asset = db.get(MediaAsset, row.media_id) if row.media_id else None
+        return [asset] if asset else []
+
     return [
         asset
         for ident in (row.media_id, row.poster_id)
@@ -208,7 +215,7 @@ def verify_provider(data: dict, settings: Settings):
 
     cloud, key, secret = cloud_config(settings)
 
-    resource = "image" if data["kind"] == "product" else "video"
+    resource = "video" if data["kind"] == "video" else "image"
 
     public_id = data["public_id"]
 
@@ -397,7 +404,7 @@ def sign_upload(
     row = target(db, payload.kind, payload.target_id)
 
     if row.status == "archived" or (
-        payload.kind == "video"
+        payload.kind in ("video", "site_image")
         and (row.status != "draft" or row.media_id)
     ):
 
@@ -425,7 +432,7 @@ def sign_upload(
             "Maximum eight images per product"
         )
 
-    resource = "image" if payload.kind == "product" else "video"
+    resource = "video" if payload.kind == "video" else "image"
 
     now = int(time.time())
 
@@ -486,7 +493,7 @@ def complete_upload(
     target_id = data["target_id"]
     pid = data["public_id"]
 
-    model = Product if kind == "product" else Video
+    model = {"product": Product, "video": Video, "site_image": SiteImage}[kind]
 
     # Lock database record
     row = db.scalar(
@@ -517,7 +524,7 @@ def complete_upload(
         )
 
     if row.status == "archived" or (
-        kind == "video"
+        kind in ("video", "site_image")
         and (row.status != "draft" or row.media_id)
     ):
 
@@ -538,7 +545,7 @@ def complete_upload(
     # Verify Cloudinary media
     secure, poster = verify_provider(data, settings)
 
-    resource = "image" if kind == "product" else "video"
+    resource = "video" if kind == "video" else "image"
 
     asset = MediaAsset(
         provider_id=pid,
@@ -560,6 +567,9 @@ def complete_upload(
                     media_id=asset.id
                 )
             )
+
+        elif kind == "site_image":
+            row.media_id = asset.id
 
         else:
 
